@@ -27,7 +27,7 @@ export default async function AttendanceHistory({ searchParams }: { searchParams
       <Card>
         <h2 className="mb-2 font-semibold">All classes on one day</h2>
         <form className="mb-3 flex items-end gap-2"><input type="hidden" name="class_id" value={cls} /><input type="hidden" name="month" value={month} /><input type="date" name="date" defaultValue={day} className="max-w-[12rem]" /><button className="rounded-lg border border-line px-4 py-2 text-sm">Show</button></form>
-        <Table head={["Class", "Present", "Absent", "Late", "Leave", "Taken?"]} empty="No classes.">
+        <Table head={["Class", "Present", "Absent", "Late", "Leave", "Taken?"]} empty={summary.length ? undefined : "No classes."}>
           {summary.map(({ c, total, P, A, L, LV }) => <tr key={c.id}><td className="font-medium">{c.name}-{c.section}</td><td>{P}</td><td className={A ? "font-bold text-red-600" : ""}>{A}</td><td>{L}</td><td>{LV}</td><td>{total ? <Badge>{Math.round((P / total) * 100)}% present</Badge> : <Badge tone="warn">not taken</Badge>}</td></tr>)}
         </Table>
       </Card>
