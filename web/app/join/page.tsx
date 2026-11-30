@@ -13,7 +13,12 @@ async function join(fd: FormData) {
   if (!no || !dob || !email || !name) fail("Please fill in every field.");
   if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) fail("Use a password of at least 8 characters with letters and numbers.");
   const db = admin();
-  const { data: st } = await db.from("students").select("id,school_id,campus_id,guardian_email,status").eq("admission_no", no).eq("dob", dob).maybeSingle();
+  // With more than one school on the system an admission number is not unique, so the parent gives their school's code.
+  const code = str(fd, "school_code").toLowerCase();
+  const { data: schools } = await db.from("schools").select("id,slug");
+  const school = code ? schools?.find((s) => s.slug === code) : schools?.length === 1 ? schools[0] : undefined;
+  if (!school) fail(code ? "We couldn't find that school code. Ask your school for it." : "Please enter your school's code (the school can tell you).");
+  const { data: st } = await db.from("students").select("id,school_id,campus_id,guardian_email,status").eq("school_id", school!.id).eq("admission_no", no).eq("dob", dob).maybeSingle();
   if (!st || st.status !== "active") fail("We couldn't match those details. Check the roll number and date of birth, or ask the school.");
   const created = await db.auth.admin.createUser({ email, password, email_confirm: true });
   if (created.error || !created.data.user) fail("An account with this email may already exist. Try signing in, or use a different email.");
@@ -27,12 +32,15 @@ async function join(fd: FormData) {
 
 export default async function Join({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
+  const { count } = await admin().from("schools").select("*", { count: "exact", head: true });
+  const many = (count ?? 0) > 1;   // with a single school there is nothing to choose
   return (
     <main className="mx-auto flex min-h-screen max-w-sm items-center px-4 py-8">
       <Card className="w-full space-y-4">
         <div><div className="text-2xl font-bold text-brand">Parent sign-up</div><p className="text-sm text-mute">Confirm your child, then create your account. You will only ever see your own children.</p></div>
         <Flash err={first(sp.err)} />
         <form action={join} className="space-y-3">
+          {many && <Field label="School code (ask your school)"><input name="school_code" required autoCapitalize="none" autoCorrect="off" placeholder="e.g. green-valley" /></Field>}
           <Field label="Child's roll / admission number"><input name="admission_no" required /></Field>
           <Field label="Child's date of birth"><input type="date" name="dob" required /></Field>
           <Field label="Your name"><input name="full_name" required /></Field>

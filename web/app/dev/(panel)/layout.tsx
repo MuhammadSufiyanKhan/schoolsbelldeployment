@@ -11,7 +11,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       <aside className="w-full shrink-0 border-b border-line bg-card p-3 md:w-60 md:border-b-0 md:border-r">
         <div className="mb-3 font-bold text-brand">🛠 Developer</div>
         <nav className="flex flex-wrap gap-1 text-sm md:block md:space-y-1">
-          {[["/dev", "Overview"], ["/dev/users", "Logins (auth users)"], ["/dev/sql", "SQL console"], ["/dev/audit", "Audit logs"]].map(([h, l]) => <Link key={h} href={h} className="block rounded px-2 py-1 hover:bg-line">{l}</Link>)}
+          {[["/dev", "Overview"], ["/dev/schools", "Schools"], ["/dev/users", "Logins (auth users)"], ["/dev/sql", "SQL console"], ["/dev/audit", "Audit logs"]].map(([h, l]) => <Link key={h} href={h} className="block rounded px-2 py-1 hover:bg-line">{l}</Link>)}
           <div className="mt-3 hidden px-2 text-xs font-semibold uppercase text-mute md:block">Tables</div>
           <div className="max-h-[55vh] overflow-y-auto md:block">{Object.keys(meta).map((t) => <Link key={t} href={`/dev/tables/${t}`} className="block rounded px-2 py-0.5 font-mono text-xs hover:bg-line">{t}</Link>)}</div>
         </nav>

@@ -15,9 +15,12 @@ export default async function TablePage({ params, searchParams }: { params: Prom
   let query = admin().from(table).select("*", { count: "exact" }).order(sortCol, { ascending: !desc }).range(page * PAGE, page * PAGE + PAGE - 1);
   const textCols = cols.filter((c) => ["text", "character varying"].includes(c.type)).map((c) => c.name);
   if (q && textCols.length) query = query.or(textCols.map((c) => `${c}.ilike.%${q.replace(/[,()%]/g, " ")}%`).join(","));
+  const hasSchool = cols.some((c) => c.name === "school_id") && table !== "schools", school = first(sp.school) ?? "";
+  if (hasSchool && school) query = query.eq("school_id", school);
+  const { data: schoolList } = hasSchool ? await admin().from("schools").select("id,name").order("created_at") : { data: [] };
   const { data, count, error } = await query;
   const pks = cols.filter((c) => c.pk).map((c) => c.name); const ro = APPEND_ONLY.has(table);
-  const link = (extra: Record<string, string>) => `/dev/tables/${table}?${new URLSearchParams({ ...(q ? { q } : {}), sort: sortCol, ...(desc ? { dir: "desc" } : {}), page: String(page), ...extra })}`;
+  const link = (extra: Record<string, string>) => `/dev/tables/${table}?${new URLSearchParams({ ...(q ? { q } : {}), sort: sortCol, ...(desc ? { dir: "desc" } : {}), ...(school ? { school } : {}), page: String(page), ...extra })}`;
   const shown = cols.slice(0, 9);
   return (
     <>
@@ -25,7 +28,7 @@ export default async function TablePage({ params, searchParams }: { params: Prom
         {!ro && <LinkBtn href={`/dev/tables/${table}/new`}>+ New row</LinkBtn>}
       </PageHeader>
       <Card>
-        <form className="mb-3 flex gap-2"><input name="q" defaultValue={q} placeholder="Search text columns…" className="max-w-xs" /><input type="hidden" name="sort" value={sortCol} /><button className="rounded-lg border border-line px-3 py-2 text-sm">Search</button></form>
+        <form className="mb-3 flex gap-2"><input name="q" defaultValue={q} placeholder="Search text columns…" className="max-w-xs" />{hasSchool && <select name="school" defaultValue={school} className="max-w-[14rem]"><option value="">All schools</option>{(schoolList ?? []).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>}<input type="hidden" name="sort" value={sortCol} /><button className="rounded-lg border border-line px-3 py-2 text-sm">Search</button></form>
         {error && <p className="mb-2 text-sm text-red-600">{error.message}</p>}
         <div className="overflow-x-auto"><table className="w-full text-xs"><thead><tr className="text-left text-mute"><th></th>{shown.map((c) => <th key={c.name} className="whitespace-nowrap px-2 py-1"><Link href={link({ sort: c.name, dir: sortCol === c.name && !desc ? "desc" : "asc", page: "0" })}>{c.name}{c.pk ? " 🔑" : ""}{sortCol === c.name ? (desc ? " ▼" : " ▲") : ""}</Link></th>)}{cols.length > shown.length && <th className="text-mute">+{cols.length - shown.length} more</th>}</tr></thead>
           <tbody>{(data ?? []).map((r, i) => { const pk = Object.fromEntries(pks.map((k) => [k, (r as Record<string, unknown>)[k]])); return (
