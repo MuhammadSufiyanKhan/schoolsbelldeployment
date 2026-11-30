@@ -61,7 +61,7 @@ jobs:
           APK=$(ls android/app/build/outputs/apk/debug/*.apk | head -1)
           ls -la "$APK"
           $BT/apksigner verify --verbose --print-certs "$APK" | head -12
-          $BT/aapt2 dump badging "$APK" | grep -E "^package|sdkVersion|targetSdkVersion|native-code|uses-permission: name='android.permission.CAMERA'"
+          $BT/aapt2 dump badging "$APK" | grep -E "^package|targetSdkVersion|application-label:|application-icon-640|uses-permission: name='android.permission.CAMERA'"
       - name: Build a second copy with a different app id (installs side by side if a leftover copy blocks the first)
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk ../Schoolsbell.apk

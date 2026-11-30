@@ -45,7 +45,7 @@ jobs:
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           APK=android/app/build/outputs/apk/debug/app-debug.apk
           $BT/apksigner verify --verbose --print-certs "$APK" | head -6
-          $BT/aapt2 dump badging "$APK" | grep -E "^package|targetSdkVersion"
+          $BT/aapt2 dump badging "$APK" | grep -E "^package|targetSdkVersion|application-label:|application-icon-640"
       - name: Publish as a direct download
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
