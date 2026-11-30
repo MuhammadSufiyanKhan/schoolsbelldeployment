@@ -17,6 +17,21 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - run: npm install --no-audit --no-fund
       - run: npx cap add android && npx cap sync android
+      - name: Allow the camera and microphone (face attendance, photo marking, bubble sheets, speak the diary)
+        run: |
+          python3 - <<'PY'
+          p = "android/app/src/main/AndroidManifest.xml"
+          s = open(p).read()
+          add = ('    <uses-permission android:name="android.permission.CAMERA" />\n'
+                 '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n'
+                 '    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n'
+                 '    <uses-feature android:name="android.hardware.camera" android:required="false" />\n'
+                 '    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />\n')
+          if "android.permission.CAMERA" not in s:
+              s = s.replace("<application", add + "    <application", 1)
+          open(p, "w").write(s)
+          PY
+          grep -n "permission\|uses-feature" android/app/src/main/AndroidManifest.xml
       - name: Use our MainActivity (saves the sign-in cookie to disk whenever the app leaves the screen)
         run: cp native/MainActivity.java android/app/src/main/java/com/schoolwell/app/MainActivity.java
       - run: ./gradlew assembleDebug
