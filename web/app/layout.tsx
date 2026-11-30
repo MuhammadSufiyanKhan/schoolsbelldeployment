@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description: "Students, staff, HR, attendance, exams, fees and more in one system.",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "Schoolsbell" },
-  icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+  icons: { icon: [{ url: "/favicon.ico", sizes: "any" }, { url: "/icon.svg?v=2", type: "image/svg+xml" }, { url: "/icons/icon-192.png?v=2", sizes: "192x192", type: "image/png" }], apple: "/icons/apple-touch-icon.png?v=2" },
 };
 export const viewport: Viewport = { themeColor: "#0f766e", width: "device-width", initialScale: 1 };
 

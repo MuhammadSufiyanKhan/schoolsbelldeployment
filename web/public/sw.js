@@ -2,7 +2,7 @@
 // - After sign-in the app saves every screen the person may use (see components/offline-warmup.tsx), so the whole interface opens
 //   without internet. Online, pages are always fetched fresh (the saved copy is only used if the network fails or is very slow).
 // - Signing out wipes all of it from the device.
-const PAGES = "sw-pages-v3", STATIC = "sw-static-v3";
+const PAGES = "sw-pages-v4", STATIC = "sw-static-v4";   // v4: the new Schoolsbell icons replace the old cached ones
 const KEEP = ["/", "/attendance", "/students", "/classes", "/fees", "/notices", "/timetable", "/exams", "/portal", "/staff", "/staff-attendance", "/leave", "/payroll", "/admissions", "/account", "/audit"];
 const LABELS = { "/": "Dashboard", "/attendance": "Attendance", "/students": "Students", "/students/new": "Add student", "/classes": "Classes", "/fees": "Fees", "/notices": "Notices", "/timetable": "Timetable", "/exams": "Exams", "/portal": "My children", "/staff": "Staff", "/staff/new": "Add staff", "/staff-attendance": "Staff attendance", "/leave": "Leave", "/payroll": "Payroll", "/admissions": "Admissions", "/account": "Account", "/audit": "Audit log" };
 const MAX_PAGES = 80, SLOW_MS = 7000;
