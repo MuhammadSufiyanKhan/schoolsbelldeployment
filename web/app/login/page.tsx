@@ -3,6 +3,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/auth";
 import LoginForm, { type LoginState } from "@/components/login-form";
+import ThemeToggle from "@/components/theme-toggle";
 import { Card, str, type SP, first } from "@/components/ui";
 
 async function login(_prev: LoginState, fd: FormData): Promise<LoginState> {
@@ -27,6 +28,7 @@ export default async function Login({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
   return (
     <main className="mx-auto flex min-h-screen max-w-sm items-center px-4">
+      <div className="fixed right-3 top-3 z-10"><ThemeToggle variant="icon" /></div>
       <Card className="w-full space-y-4">
         <div><img src="/icon.svg" alt="Schoolsbell" width={56} height={56} className="mb-2 h-14 w-14 rounded-2xl" /><div className="text-2xl font-bold text-brand">Schoolsbell</div><p className="text-sm text-mute">Sign in to your school.</p></div>
         {first(sp.err) && <div className="rounded-lg bg-red-500/15 px-4 py-2 text-sm text-red-700 dark:text-red-300">{first(sp.err)}</div>}

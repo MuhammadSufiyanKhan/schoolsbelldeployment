@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { admin } from "@/lib/supabase/admin";
 import { supabase } from "@/lib/supabase/server";
+import ThemeToggle from "@/components/theme-toggle";
 import { Card, Field, Btn, Flash, str, first, type SP } from "@/components/ui";
 
 // Public parent sign-up. Uses the service role because the visitor has no account yet; every outcome that
@@ -36,6 +37,7 @@ export default async function Join({ searchParams }: { searchParams: SP }) {
   const many = (count ?? 0) > 1;   // with a single school there is nothing to choose
   return (
     <main className="mx-auto flex min-h-screen max-w-sm items-center px-4 py-8">
+      <div className="fixed right-3 top-3 z-10"><ThemeToggle variant="icon" /></div>
       <Card className="w-full space-y-4">
         <div><img src="/icon.svg" alt="Schoolsbell" width={48} height={48} className="mb-2 h-12 w-12 rounded-xl" /><div className="text-2xl font-bold text-brand">Parent sign-up</div><p className="text-sm text-mute">Confirm your child, then create your account. You will only ever see your own children.</p></div>
         <Flash err={first(sp.err)} />

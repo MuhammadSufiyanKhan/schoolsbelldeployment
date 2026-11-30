@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { admin } from "@/lib/supabase/admin";
 import { supabase } from "@/lib/supabase/server";
+import ThemeToggle from "@/components/theme-toggle";
 import { Card, Field, Btn, Flash, str, first, type SP } from "@/components/ui";
 
 // Public school registration. New schools wait for approval unless REGISTRATION_AUTO_APPROVE=1 is set on the server.
@@ -45,6 +46,7 @@ export default async function RegisterSchool({ searchParams }: { searchParams: S
   const sp = await searchParams;
   return (
     <main className="mx-auto flex min-h-screen max-w-md items-center px-4 py-8">
+      <div className="fixed right-3 top-3 z-10"><ThemeToggle variant="icon" /></div>
       <Card className="w-full space-y-4">
         <div><img src="/icon.svg" alt="Schoolsbell" width={48} height={48} className="mb-2 h-12 w-12 rounded-xl" /><div className="text-2xl font-bold text-brand">Register your school</div><p className="text-sm text-mute">Create your school&apos;s own space: students, staff, attendance, fees, exams and parents, all separate from every other school. You become the principal.</p></div>
         <Flash err={first(sp.err)} />

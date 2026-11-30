@@ -1,9 +1,14 @@
 @import "tailwindcss";
 
 :root { --bg:#f6f7f5; --fg:#14201f; --card:#ffffff; --line:#e3e8e6; --mute:#5d6b69; --brand:#0f766e; }
+/* Dark mode is chosen by the person (Light / Dark / Auto, see components/theme-toggle.tsx); Auto follows the device. */
+@custom-variant dark (&:where(.dark, .dark *));
 @media (prefers-color-scheme: dark) {
-  :root { --bg:#0f1514; --fg:#e8f1ef; --card:#172120; --line:#27332f; --mute:#9bb0ad; --brand:#2dd4bf; }
+  :root:not(.light) { --bg:#0f1514; --fg:#e8f1ef; --card:#172120; --line:#27332f; --mute:#9bb0ad; --brand:#2dd4bf; }
 }
+:root.dark { --bg:#0f1514; --fg:#e8f1ef; --card:#172120; --line:#27332f; --mute:#9bb0ad; --brand:#2dd4bf; }
+:root.light { color-scheme: light; }
+:root.dark { color-scheme: dark; }
 @theme inline {
   --color-bg: var(--bg); --color-fg: var(--fg); --color-card: var(--card);
   --color-line: var(--line); --color-mute: var(--mute); --color-brand: var(--brand);
@@ -12,3 +17,7 @@
 body { background: var(--bg); color: var(--fg); }
 input, select, textarea { @apply w-full rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-brand; }
 input[type=checkbox], input[type=radio] { width:auto; }
+/* Report cards and receipts always print in light colours, whichever theme is on screen. */
+@media print {
+  :root.dark { --bg:#f6f7f5; --fg:#14201f; --card:#ffffff; --line:#e3e8e6; --mute:#5d6b69; --brand:#0f766e; color-scheme: light; }
+}

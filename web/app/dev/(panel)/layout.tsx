@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabase } from "@/lib/supabase/server";
 import { admin } from "@/lib/supabase/admin";
+import ThemeToggle from "@/components/theme-toggle";
 import { devGuard, getMeta } from "@/lib/dev";
 
 async function signOut() { "use server"; await (await supabase()).auth.signOut(); redirect("/dev/login"); }
@@ -17,7 +18,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           <div className="mt-3 hidden px-2 text-xs font-semibold uppercase text-mute md:block">Tables</div>
           <div className="max-h-[55vh] overflow-y-auto md:block">{Object.keys(meta).map((t) => <Link key={t} href={`/dev/tables/${t}`} className="block rounded px-2 py-0.5 font-mono text-xs hover:bg-line">{t}</Link>)}</div>
         </nav>
-        <div className="mt-4 border-t border-line pt-2 text-xs text-mute">{u.email}<form action={signOut}><button className="mt-1 underline">Sign out</button></form></div>
+        <div className="mt-4 border-t border-line pt-2 text-xs text-mute"><ThemeToggle className="mb-2" />{u.email}<form action={signOut}><button className="mt-1 underline">Sign out</button></form></div>
       </aside>
       <main className="min-w-0 flex-1 p-4 md:p-6">{children}</main>
     </div>

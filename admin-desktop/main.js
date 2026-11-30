@@ -1,6 +1,6 @@
 // Schoolsbell DEVELOPER desktop: a native window around the developer panel (restricted: only listed developer logins can sign in). All data lives in the shared Supabase
 // database, so desktop, mobile and web always show the same records.
-const { app, BrowserWindow, Menu, shell, session } = require("electron");
+const { app, BrowserWindow, Menu, shell, session, nativeTheme } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs");
 
@@ -27,7 +27,7 @@ const BASE = () => appUrl();
 function createWindow() {
   const base = BASE();
   win = new BrowserWindow({
-    width: 1280, height: 820, minWidth: 900, minHeight: 600, title: "Schoolsbell Developer", icon: path.join(__dirname, "build", "icon.png"), show: false,
+    width: 1280, height: 820, minWidth: 900, minHeight: 600, title: "Schoolsbell Developer", icon: path.join(__dirname, "build", "icon.png"), show: false, backgroundColor: nativeTheme.shouldUseDarkColors ? "#0f1514" : "#f6f7f5",   // no white flash before the page loads in dark mode
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true },
   });
   win.once("ready-to-show", () => win.show());
