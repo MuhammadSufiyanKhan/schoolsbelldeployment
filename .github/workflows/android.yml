@@ -34,6 +34,8 @@ jobs:
           grep -n "permission\|uses-feature" android/app/src/main/AndroidManifest.xml
       - name: Use our MainActivity (saves the sign-in cookie to disk whenever the app leaves the screen)
         run: cp native/MainActivity.java android/app/src/main/java/com/schoolwell/app/MainActivity.java
+      - name: Sign every build with the same key, so a new APK installs over the old one ("App not installed" otherwise)
+        run: mkdir -p ~/.android && cp native/debug.keystore ~/.android/debug.keystore
       - run: ./gradlew assembleDebug
         working-directory: mobile/android
       - uses: actions/upload-artifact@v4
