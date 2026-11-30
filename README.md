@@ -96,3 +96,11 @@ The AI only proposes; a person checks and confirms before anything is saved.
 | Face attendance (on-device recognition, only children with consent) | Attendance → "Face attendance" |
 
 Migrations `0006` and `0007` add the Urdu name and the tables for these features. Free-tier limits apply: when Google is busy the app says so and you retry.
+
+## Many schools on one system
+
+Every table carries `school_id`, and row level security scopes each login to its own school, so schools never see each other's data
+(students, staff, fees, logins, permissions, audit log). Add and manage schools in the **developer panel → Schools**: it creates the school,
+its first campus, the default permissions and the principal's login in one step, can fill a demo school with sample data, add campuses and
+delete a school. Parents sign up with their **school code** (the school's slug). `node --env-file=web/.env.local scripts/test-tenancy.mjs`
+creates two throwaway schools and proves they cannot read, change or delete each other's data (run it after any database change).
