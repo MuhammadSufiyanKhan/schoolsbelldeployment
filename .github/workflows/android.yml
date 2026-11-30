@@ -36,8 +36,19 @@ jobs:
           grep -n "permission\|uses-feature" android/app/src/main/AndroidManifest.xml
       - name: Use our MainActivity (saves the sign-in cookie to disk whenever the app leaves the screen)
         run: cp native/MainActivity.java android/app/src/main/java/com/schoolwell/app/MainActivity.java
-      - name: Sign every build with the same key, so a new APK installs over the old one ("App not installed" otherwise)
-        run: mkdir -p ~/.android && cp native/debug.keystore ~/.android/debug.keystore
+      - name: Sign every build with the same key, so a new APK installs over the old one
+        run: |
+          python3 - <<'PY'
+          import os
+          p = "android/app/build.gradle"
+          g = open(p).read()
+          ks = os.path.abspath("native/debug.keystore")
+          block = ("android {\n    signingConfigs {\n        debug {\n            storeFile file('" + ks + "')\n"
+                   "            storePassword 'android'\n            keyAlias 'androiddebugkey'\n            keyPassword 'android'\n        }\n    }\n")
+          if "signingConfigs" not in g:
+              g = g.replace("android {\n", block, 1)
+          open(p, "w").write(g)
+          PY
       - run: ./gradlew assembleDebug
         working-directory: mobile/android
       - name: Check the APK (signature, package, minimum Android version)
