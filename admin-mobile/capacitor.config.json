@@ -1,0 +1,18 @@
+{
+  "appId": "com.schoolwell.developer",
+  "appName": "Schoolwell Developer",
+  "webDir": "www",
+  "server": {
+    "url": "https://schoolwell-admin.vercel.app/dev",
+    "cleartext": false,
+    "allowNavigation": [
+      "schoolwell-admin.vercel.app"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "always"
+  }
+}
