@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getProfile, can } from "@/lib/auth";
+import { getActiveProfile, can } from "@/lib/auth";
 import { supabase } from "@/lib/supabase/server";
 import { askJson, AiError } from "@/lib/ai";
 
@@ -16,7 +16,7 @@ const Out = z.object({
 // Reads photos of ONE student's answer sheet and proposes marks against the teacher's model answer. It saves nothing:
 // the teacher reviews and edits every mark, then confirms (see exams/[id]/mark).
 export async function POST(req: Request) {
-  const p = await getProfile();
+  const p = await getActiveProfile();
   if (!p) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
   if (!(await can("exams", "add"))) return NextResponse.json({ error: "You are not allowed to enter marks." }, { status: 403 });
 

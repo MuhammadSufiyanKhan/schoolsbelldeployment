@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getProfile } from "@/lib/auth";
+import { getActiveProfile } from "@/lib/auth";
 import { isFamily } from "@/lib/perm";
 import { ilmi } from "@/lib/ilmi";
 import { AiError } from "@/lib/ai";
@@ -7,7 +7,7 @@ import { AiError } from "@/lib/ai";
 export const maxDuration = 60;
 
 export async function POST(req: Request) {
-  const p = await getProfile();
+  const p = await getActiveProfile();
   if (!p || isFamily(p.role)) return NextResponse.json({ error: "Staff only." }, { status: 401 });
   const body = (await req.json().catch(() => ({}))) as { message?: string; today?: string };
   const message = String(body.message ?? "").trim().slice(0, 800);

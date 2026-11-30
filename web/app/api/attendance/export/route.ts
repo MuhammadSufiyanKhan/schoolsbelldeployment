@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { getProfile, can } from "@/lib/auth";
+import { getActiveProfile, can } from "@/lib/auth";
 import { supabase } from "@/lib/supabase/server";
 import { monthOf, nextMonthStart, csvCell } from "@/lib/att-history";
 
 // CSV of one month. Runs as the signed-in person, so row level security decides what is included (a teacher only gets their own classes).
 export async function GET(req: Request) {
-  const p = await getProfile(); if (!p) return new NextResponse("Sign in first", { status: 401 });
+  const p = await getActiveProfile(); if (!p) return new NextResponse("Sign in first", { status: 401 });
   const u = new URL(req.url); const type = u.searchParams.get("type"); const month = monthOf(u.searchParams.get("month") ?? undefined);
   const sb = await supabase(); const rows: unknown[][] = [];
   if (type === "staff") {

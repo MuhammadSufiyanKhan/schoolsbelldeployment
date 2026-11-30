@@ -28,6 +28,9 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
   return { ...rest, email: String(c.email ?? ""), school_active: schools?.status === "active" } as Profile;
 });
 
+/** For API routes: a person whose school is pending or suspended is treated as not signed in. */
+export const getActiveProfile = async (): Promise<Profile | null> => { const p = await getProfile(); return p?.school_active ? p : null; };
+
 // Row level security returns only this school's permission rows (a few dozen), so they are fetched at the same time as the profile
 // and filtered by role afterwards: one round trip instead of two.
 const permissionRows = cache(async () => {

@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { getProfile, getPerms } from "@/lib/auth";
+import { getActiveProfile, getPerms } from "@/lib/auth";
 import { supabase } from "@/lib/supabase/server";
 import { NAV, isFamily } from "@/lib/perm";
 
 // Which screens this person may use. The app saves them on the device after sign-in so the whole interface opens without internet.
 // It only lists addresses: what each page shows is still decided by the server and row level security when the page is fetched.
 export async function GET() {
-  const p = await getProfile();
+  const p = await getActiveProfile();
   if (!p) return NextResponse.json({ urls: [] }, { status: 401 });
   const perms = await getPerms();
   const view = (m: string) => p.role === "super_admin" || perms.has(`${m}:view`);
