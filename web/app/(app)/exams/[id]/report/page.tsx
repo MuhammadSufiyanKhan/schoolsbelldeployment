@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
 import { supabase } from "@/lib/supabase/server";
+import { admin } from "@/lib/supabase/admin";
 import { grade } from "@/lib/grade";
 import PrintButton from "@/components/print-button";
 import { first, type SP } from "@/components/ui";
@@ -26,11 +27,21 @@ export default async function Report({ params, searchParams }: { params: Promise
   if (!studs?.length) notFound();
   const total = Number(ex.total);
   const marks = new Map((mk ?? []).map((m) => [`${m.student_id}_${m.subject_id}`, Number(m.obtained)]));
-  // class position is computed over everyone in the class that this person is allowed to see marks for
-  const totals = new Map<string, number>();
-  for (const m of mk ?? []) totals.set(m.student_id, (totals.get(m.student_id) ?? 0) + Number(m.obtained));
-  const ordered = [...totals.entries()].sort((a, b) => b[1] - a[1]);
-  const position = (sid: string) => { const t = totals.get(sid); return t === undefined ? null : ordered.findIndex(([, v]) => v === t) + 1; };
+  // Class position must count the WHOLE class. A parent can only read their own child's marks (row level security), so counting with their
+  // permissions made every child "1st". The ranking is therefore worked out on the server across the class, and ONLY the rank and the class
+  // size are shown: no other child's marks ever reach the page. (The exam itself was already checked above with the viewer's permissions.)
+  const db = admin();
+  const [{ data: classmates }, { data: allMarks }] = await Promise.all([
+    db.from("students").select("id").eq("class_id", ex.class_id).eq("status", "active"),
+    db.from("marks").select("student_id,obtained").eq("exam_id", id),
+  ]);
+  const active = new Set((classmates ?? []).map((c) => c.id));
+  const acc = new Map<string, { sum: number; n: number }>();
+  for (const m of allMarks ?? []) { if (!active.has(m.student_id) || m.obtained === null) continue; const a = acc.get(m.student_id) ?? { sum: 0, n: 0 }; a.sum += Number(m.obtained); a.n++; acc.set(m.student_id, a); }
+  const scores = new Map([...acc].map(([sid, v]) => [sid, v.sum / (v.n * total)]));   // by percentage, so a missing subject does not unfairly lower someone
+  const ranked = [...scores.values()].sort((x, y) => y - x);
+  const classSize = scores.size;
+  const position = (sid: string) => { const sc = scores.get(sid); return sc === undefined ? null : ranked.findIndex((v) => Math.abs(v - sc) < 1e-9) + 1; };   // ties share a position
   const cls = ex.classes as unknown as { name: string; section: string };
   const campus = ex.campuses as unknown as { name: string };
   return (
@@ -50,7 +61,7 @@ export default async function Report({ params, searchParams }: { params: Promise
             <table className="w-full border-collapse text-sm"><thead><tr className="bg-line text-left"><th className="border border-line p-2">Subject</th><th className="border border-line p-2">Marks</th><th className="border border-line p-2">Out of</th><th className="border border-line p-2">Grade</th></tr></thead>
               <tbody>{(subs ?? []).map((u, i) => <tr key={u.id}><td className="border border-line p-2">{u.name}</td><td className="border border-line p-2">{got[i] ?? "—"}</td><td className="border border-line p-2">{total}</td><td className="border border-line p-2">{got[i] === undefined ? "—" : grade((got[i]! / total) * 100)}</td></tr>)}
                 <tr className="font-semibold"><td className="border border-line p-2">Total</td><td className="border border-line p-2">{sum}</td><td className="border border-line p-2">{max}</td><td className="border border-line p-2">{pct === null ? "—" : grade(pct)}</td></tr></tbody></table>
-            <div className="mt-4 grid grid-cols-3 gap-3 text-center text-sm"><div className="rounded border border-line p-2"><div className="text-xs text-mute">Percentage</div><b>{pct === null ? "—" : pct.toFixed(1) + "%"}</b></div><div className="rounded border border-line p-2"><div className="text-xs text-mute">Class position</div><b>{position(s.id) ?? "—"}</b></div><div className="rounded border border-line p-2"><div className="text-xs text-mute">Attendance</div><b>{apct === null ? "—" : apct + "%"}</b></div></div>
+            <div className="mt-4 grid grid-cols-3 gap-3 text-center text-sm"><div className="rounded border border-line p-2"><div className="text-xs text-mute">Percentage</div><b>{pct === null ? "—" : pct.toFixed(1) + "%"}</b></div><div className="rounded border border-line p-2"><div className="text-xs text-mute">Class position</div><b>{position(s.id) === null ? "—" : `${position(s.id)} of ${classSize}`}</b></div><div className="rounded border border-line p-2"><div className="text-xs text-mute">Attendance</div><b>{apct === null ? "—" : apct + "%"}</b></div></div>
             {(r?.remark_en || r?.remark_ur) && <div className="mt-4 space-y-2 rounded border border-line p-3 text-sm"><p>{r.remark_en}</p><p dir="rtl" lang="ur" className="text-base leading-loose">{r.remark_ur}</p></div>}
             <footer className="mt-10 flex justify-between text-xs text-mute"><span>Class teacher: ____________</span><span>Principal: ____________</span><span>Parent: ____________</span></footer>
           </section>);
