@@ -1,17 +1,18 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 type Res = { rows?: Record<string, unknown>[]; rows_affected?: number; error?: string; ms?: number } | null;
 export default function SqlConsole({ run }: { run: (prev: Res, fd: FormData) => Promise<Res> }) {
   const [res, act, pending] = useActionState(run, null);
+  const [sql, setSql] = useState(""); const [write, setWrite] = useState(false); const [confirm, setConfirm] = useState("");   // controlled, so a run never wipes the query
   const cols = res?.rows?.[0] ? Object.keys(res.rows[0]) : [];
   return (
     <div className="space-y-3">
       <form action={act} className="space-y-2">
-        <textarea name="sql" rows={8} required spellCheck={false} className="font-mono text-xs" placeholder="select * from public.students limit 20;" />
+        <textarea name="sql" rows={8} required spellCheck={false} value={sql} onChange={(e) => setSql(e.target.value)} className="font-mono text-xs" placeholder="select * from public.students limit 20;" />
         <div className="flex flex-wrap items-center gap-3 text-sm">
-          <label className="flex items-center gap-1"><input type="checkbox" name="write" /> Allow changes (INSERT / UPDATE / DELETE / DDL)</label>
-          <input name="confirm" placeholder='type RUN to allow changes' className="max-w-[14rem]" />
+          <label className="flex items-center gap-1"><input type="checkbox" name="write" checked={write} onChange={(e) => setWrite(e.target.checked)} /> Allow changes (INSERT / UPDATE / DELETE / DDL)</label>
+          <input name="confirm" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder='type RUN to allow changes' className="max-w-[14rem]" />
           <button disabled={pending} className="rounded-lg bg-brand px-4 py-2 font-semibold text-white disabled:opacity-60 dark:text-black">{pending ? "Running…" : "Run"}</button>
         </div>
       </form>
