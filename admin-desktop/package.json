@@ -1,7 +1,7 @@
 {
   "name": "schoolwell-developer-desktop",
   "version": "0.1.0",
-  "description": "Schoolwell Developer desktop app: the developer panel (full access to every table, login and query) in a native window.",
+  "description": "Schoolsbell Developer desktop app: the developer panel (full access to every table, login and query) in a native window.",
   "main": "main.js",
   "private": true,
   "scripts": {
@@ -17,7 +17,7 @@
   },
   "build": {
     "appId": "com.schoolwell.developer.desktop",
-    "productName": "Schoolwell Developer",
+    "productName": "Schoolsbell Developer",
     "files": [
       "main.js",
       "preload.js",
@@ -46,7 +46,7 @@
   },
   "homepage": "https://github.com/MuhammadSufiyanKhan/schoolsbelldeployment",
   "author": {
-    "name": "Schoolwell",
+    "name": "Schoolsbell",
     "email": "support@schoolwell.invalid"
   }
 }

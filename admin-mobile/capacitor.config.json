@@ -1,6 +1,6 @@
 {
   "appId": "com.schoolwell.developer",
-  "appName": "Schoolwell Developer",
+  "appName": "Schoolsbell Developer",
   "webDir": "www",
   "server": {
     "url": "https://schoolwell-admin.vercel.app/dev",

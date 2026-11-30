@@ -1,6 +1,6 @@
-# Schoolwell desktop
+# Schoolsbell desktop
 
-Windows, macOS and Linux app. It opens the Schoolwell web app in a secure native window, so it shows the same
+Windows, macOS and Linux app. It opens the Schoolsbell web app in a secure native window, so it shows the same
 Supabase data as the website and the mobile app.
 
 ```bash

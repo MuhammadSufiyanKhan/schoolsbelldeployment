@@ -1,7 +1,7 @@
 {
   "name": "schoolwell-desktop",
   "version": "0.1.0",
-  "description": "Schoolwell desktop app (Windows, macOS, Linux): the Schoolwell web app in a secure native window.",
+  "description": "Schoolsbell desktop app (Windows, macOS, Linux): the Schoolsbell web app in a secure native window.",
   "main": "main.js",
   "private": true,
   "scripts": {
@@ -17,7 +17,7 @@
   },
   "build": {
     "appId": "com.schoolwell.desktop",
-    "productName": "Schoolwell",
+    "productName": "Schoolsbell",
     "files": [
       "main.js",
       "preload.js",
@@ -46,7 +46,7 @@
   },
   "homepage": "https://github.com/MuhammadSufiyanKhan/schoolsbelldeployment",
   "author": {
-    "name": "Schoolwell",
+    "name": "Schoolsbell",
     "email": "support@schoolwell.invalid"
   }
 }

@@ -28,7 +28,7 @@ export default async function Login({ searchParams }: { searchParams: SP }) {
   return (
     <main className="mx-auto flex min-h-screen max-w-sm items-center px-4">
       <Card className="w-full space-y-4">
-        <div><div className="text-2xl font-bold text-brand">Schoolwell</div><p className="text-sm text-mute">Sign in to your school.</p></div>
+        <div><img src="/icon.svg" alt="Schoolsbell" width={56} height={56} className="mb-2 h-14 w-14 rounded-2xl" /><div className="text-2xl font-bold text-brand">Schoolsbell</div><p className="text-sm text-mute">Sign in to your school.</p></div>
         {first(sp.err) && <div className="rounded-lg bg-red-500/15 px-4 py-2 text-sm text-red-700 dark:text-red-300">{first(sp.err)}</div>}
         <LoginForm action={login} />
         <p className="text-center text-sm text-mute">Parent? <Link href="/join" className="text-brand underline">Join with your child&apos;s details</Link></p>

@@ -1,6 +1,6 @@
 name: Developer Android app
 # Builds the Android app for the developer panel (debug-signed with a fixed key, so each build installs over the previous one)
-# and publishes it as a plain download: release "android-developer-latest" -> SchoolwellDeveloper.apk
+# and publishes it as a plain download: release "android-developer-latest" -> SchoolsbellDeveloper.apk
 on:
   workflow_dispatch:
 permissions:
@@ -19,6 +19,10 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - run: npm install --no-audit --no-fund
       - run: npx cap add android && npx cap sync android
+      - name: Apply the Schoolsbell icon
+        run: |
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do cp native/icons/mipmap-$d/*.png android/app/src/main/res/mipmap-$d/; done
+          sed -i "s/#FFFFFF/$(cat native/icons/background.txt)/" android/app/src/main/res/values/ic_launcher_background.xml
       - name: Use our MainActivity (saves the sign-in cookie to disk whenever the app leaves the screen)
         run: cp native/MainActivity.java android/app/src/main/java/com/schoolwell/developer/MainActivity.java
       - name: Sign every build with the same key
@@ -45,11 +49,11 @@ jobs:
       - name: Publish as a direct download
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk SchoolwellDeveloper.apk
-          gh release view android-developer-latest >/dev/null 2>&1 || gh release create android-developer-latest --title "Schoolwell Developer Android (latest)" --notes "Debug-signed APK for the developer panel." --prerelease
-          gh release upload android-developer-latest SchoolwellDeveloper.apk --clobber
+          cp android/app/build/outputs/apk/debug/app-debug.apk SchoolsbellDeveloper.apk
+          gh release view android-developer-latest >/dev/null 2>&1 || gh release create android-developer-latest --title "Schoolsbell Developer Android (latest)" --notes "Debug-signed APK for the developer panel." --prerelease
+          gh release upload android-developer-latest SchoolsbellDeveloper.apk --clobber
       - uses: actions/upload-artifact@v4
         with:
-          name: schoolwell-developer-android-apk
-          path: admin-mobile/SchoolwellDeveloper.apk
+          name: schoolsbell-developer-android-apk
+          path: admin-mobile/SchoolsbellDeveloper.apk
           if-no-files-found: error

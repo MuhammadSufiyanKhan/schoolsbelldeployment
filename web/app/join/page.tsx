@@ -37,7 +37,7 @@ export default async function Join({ searchParams }: { searchParams: SP }) {
   return (
     <main className="mx-auto flex min-h-screen max-w-sm items-center px-4 py-8">
       <Card className="w-full space-y-4">
-        <div><div className="text-2xl font-bold text-brand">Parent sign-up</div><p className="text-sm text-mute">Confirm your child, then create your account. You will only ever see your own children.</p></div>
+        <div><img src="/icon.svg" alt="Schoolsbell" width={48} height={48} className="mb-2 h-12 w-12 rounded-xl" /><div className="text-2xl font-bold text-brand">Parent sign-up</div><p className="text-sm text-mute">Confirm your child, then create your account. You will only ever see your own children.</p></div>
         <Flash err={first(sp.err)} />
         <form action={join} className="space-y-3">
           {many && <Field label="School code (ask your school)"><input name="school_code" required autoCapitalize="none" autoCorrect="off" placeholder="e.g. green-valley" /></Field>}

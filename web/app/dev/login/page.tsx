@@ -22,7 +22,7 @@ export default async function DevLogin({ searchParams }: { searchParams: SP }) {
   return (
     <main className="mx-auto flex min-h-screen max-w-sm items-center px-4 py-8">
       <Card className="w-full space-y-4">
-        <div><div className="text-2xl font-bold text-brand">Schoolwell Developer</div><p className="text-sm text-mute">Restricted. Every action is logged.</p></div>
+        <div><img src="/icon-dev.svg" alt="Schoolsbell Developer" width={56} height={56} className="mb-2 h-14 w-14 rounded-2xl" /><div className="text-2xl font-bold text-brand">Schoolsbell Developer</div><p className="text-sm text-mute">Restricted. Every action is logged.</p></div>
         <Flash err={first(sp.err)} />
         <form action={login} className="space-y-3">
           <Field label="Email"><input name="email" type="email" required autoComplete="username" /></Field>

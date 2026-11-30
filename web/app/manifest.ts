@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Schoolwell", short_name: "Schoolwell", description: "School management: attendance, fees, results and notices.",
+    name: "Schoolsbell", short_name: "Schoolsbell", description: "School management: attendance, fees, results and notices.",
     start_url: "/", scope: "/", display: "standalone", orientation: "portrait", background_color: "#f6f7f5", theme_color: "#0f766e",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },

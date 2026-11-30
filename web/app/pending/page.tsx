@@ -12,8 +12,8 @@ export default async function Pending() {
   return (
     <main className="mx-auto flex min-h-screen max-w-md items-center px-4 py-8">
       <Card className="w-full space-y-4 text-center">
-        <div className="text-2xl font-bold text-brand">Schoolwell</div>
-        {status === "suspended" ? (<><h1 className="text-lg font-semibold">Access suspended</h1><p className="text-sm text-mute">This school&apos;s access has been paused. Please contact Schoolwell support.</p></>)
+        <img src="/icon.svg" alt="Schoolsbell" width={56} height={56} className="mx-auto h-14 w-14 rounded-2xl" /><div className="text-2xl font-bold text-brand">Schoolsbell</div>
+        {status === "suspended" ? (<><h1 className="text-lg font-semibold">Access suspended</h1><p className="text-sm text-mute">This school&apos;s access has been paused. Please contact Schoolsbell support.</p></>)
           : (<><h1 className="text-lg font-semibold">Your school is waiting for approval</h1><p className="text-sm text-mute">Thank you for registering, {p.full_name}. We check every new school before it goes live. You can sign in again later; once it is approved you will land straight in your school.</p></>)}
         <form action={signOut}><button className="rounded-lg border border-line px-4 py-2 text-sm">Sign out</button></form>
       </Card>

@@ -46,7 +46,7 @@ export default async function RegisterSchool({ searchParams }: { searchParams: S
   return (
     <main className="mx-auto flex min-h-screen max-w-md items-center px-4 py-8">
       <Card className="w-full space-y-4">
-        <div><div className="text-2xl font-bold text-brand">Register your school</div><p className="text-sm text-mute">Create your school&apos;s own space: students, staff, attendance, fees, exams and parents, all separate from every other school. You become the principal.</p></div>
+        <div><img src="/icon.svg" alt="Schoolsbell" width={48} height={48} className="mb-2 h-12 w-12 rounded-xl" /><div className="text-2xl font-bold text-brand">Register your school</div><p className="text-sm text-mute">Create your school&apos;s own space: students, staff, attendance, fees, exams and parents, all separate from every other school. You become the principal.</p></div>
         <Flash err={first(sp.err)} />
         <form action={register} className="space-y-3">
           <div className="hidden" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>

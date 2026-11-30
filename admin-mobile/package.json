@@ -2,7 +2,7 @@
   "name": "schoolwell-developer-mobile",
   "version": "0.1.0",
   "private": true,
-  "description": "Android app shell (Capacitor) around the Schoolwell developer panel.",
+  "description": "Android app shell (Capacitor) around the Schoolsbell developer panel.",
   "scripts": {
     "add:android": "cap add android",
     "add:ios": "cap add ios",

@@ -1,4 +1,4 @@
-// Schoolwell DEVELOPER desktop: a native window around the developer panel (restricted: only listed developer logins can sign in). All data lives in the shared Supabase
+// Schoolsbell DEVELOPER desktop: a native window around the developer panel (restricted: only listed developer logins can sign in). All data lives in the shared Supabase
 // database, so desktop, mobile and web always show the same records.
 const { app, BrowserWindow, Menu, shell, session } = require("electron");
 const path = require("node:path");
@@ -16,7 +16,7 @@ function appUrl() {
     if (u.protocol !== "https:" && !(u.protocol === "http:" && ["localhost", "127.0.0.1"].includes(u.hostname))) throw new Error("only https (or http://localhost) is allowed");
     return u;
   } catch (e) {
-    console.error("Invalid Schoolwell URL:", e.message);
+    console.error("Invalid Schoolsbell URL:", e.message);
     app.exit(1);
   }
 }
@@ -27,7 +27,7 @@ const BASE = () => appUrl();
 function createWindow() {
   const base = BASE();
   win = new BrowserWindow({
-    width: 1280, height: 820, minWidth: 900, minHeight: 600, title: "Schoolwell Developer", icon: path.join(__dirname, "build", "icon.png"), show: false,
+    width: 1280, height: 820, minWidth: 900, minHeight: 600, title: "Schoolsbell Developer", icon: path.join(__dirname, "build", "icon.png"), show: false,
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true },
   });
   win.once("ready-to-show", () => win.show());
@@ -52,7 +52,7 @@ app.whenReady().then(() => {
   // The developer panel needs no camera, microphone or any other device permission: refuse them all.
   session.defaultSession.setPermissionRequestHandler((wc, permission, cb) => cb(false));
   Menu.setApplicationMenu(Menu.buildFromTemplate([
-    { label: "Schoolwell Developer", submenu: [{ role: "reload" }, { role: "forceReload" }, { type: "separator" }, { role: "quit" }] },
+    { label: "Schoolsbell Developer", submenu: [{ role: "reload" }, { role: "forceReload" }, { type: "separator" }, { role: "quit" }] },
     { label: "Edit", submenu: [{ role: "undo" }, { role: "redo" }, { type: "separator" }, { role: "cut" }, { role: "copy" }, { role: "paste" }, { role: "selectAll" }] },
     { label: "View", submenu: [{ role: "resetZoom" }, { role: "zoomIn" }, { role: "zoomOut" }, { type: "separator" }, { role: "togglefullscreen" }] },
   ]));

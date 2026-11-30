@@ -5,7 +5,7 @@ import { askJson } from "./ai";
 import { can, activeCampus, type Profile } from "./auth";
 import { saveAttendance } from "./attendance";
 
-// Ilmi: the assistant inside Schoolwell. The AI only works out WHAT the person wants (an "intent"); all lookups, names and changes are done here,
+// Ilmi: the assistant inside Schoolsbell. The AI only works out WHAT the person wants (an "intent"); all lookups, names and changes are done here,
 // under the person's own permissions, and nothing is changed until they press Confirm.
 
 const strs = z.array(z.union([z.string(), z.number()]).transform(String)).optional().catch(undefined);

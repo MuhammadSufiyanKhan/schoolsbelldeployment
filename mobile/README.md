@@ -1,6 +1,6 @@
-# Schoolwell mobile (Android + iPhone store apps)
+# Schoolsbell mobile (Android + iPhone store apps)
 
-A thin native shell (Capacitor) that opens the deployed Schoolwell web app, so the store apps show the same Supabase data as the website
+A thin native shell (Capacitor) that opens the deployed Schoolsbell web app, so the store apps show the same Supabase data as the website
 and desktop app. Change the address in `capacitor.config.json` (`server.url` and `allowNavigation`) to your school's deployment first.
 
 ```bash

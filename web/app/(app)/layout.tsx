@@ -32,8 +32,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="md:grid md:grid-cols-[230px_1fr]">
       <aside className="border-b border-line bg-card md:sticky md:top-0 md:h-screen md:overflow-y-auto md:border-r md:border-b-0">
         <div className="flex items-center gap-2 px-4 py-3">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand font-bold text-white dark:text-black">S</span>
-          <div className="min-w-0 flex-1"><div className="truncate text-sm font-bold">{school?.name ?? "Schoolwell"}</div><div className="truncate text-xs text-mute">{ROLE_LABEL[p.role]} · {p.full_name}</div></div>
+          <img src="/icon.svg" alt="" width={32} height={32} className="h-8 w-8 rounded-lg" />
+          <div className="min-w-0 flex-1"><div className="truncate text-sm font-bold">{school?.name ?? "Schoolsbell"}</div><div className="truncate text-xs text-mute">{ROLE_LABEL[p.role]} · {p.full_name}</div></div>
         </div>
         {multi && (
           <form action={pickCampus} className="flex gap-1 px-3 pb-2"><input type="hidden" name="back" value="/" />

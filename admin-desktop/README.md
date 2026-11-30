@@ -1,4 +1,4 @@
-# Schoolwell Developer: desktop
+# Schoolsbell Developer: desktop
 
 A native window around the developer panel at `https://schoolwell-admin.vercel.app/dev`. Only logins listed in the
 `DEV_ADMIN_EMAILS` setting of the hosting project can sign in. Build the installers from the **Developer desktop installers**

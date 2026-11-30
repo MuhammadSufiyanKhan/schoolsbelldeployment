@@ -1,4 +1,4 @@
-# Schoolwell
+# Schoolsbell
 
 School management for **web, mobile and desktop**, all on one Supabase (Postgres) database.
 

@@ -1,4 +1,4 @@
-// Schoolwell desktop: a native window around the Schoolwell web app. All data lives in the shared Supabase
+// Schoolsbell desktop: a native window around the Schoolsbell web app. All data lives in the shared Supabase
 // database, so desktop, mobile and web always show the same records.
 const { app, BrowserWindow, Menu, shell, session } = require("electron");
 const path = require("node:path");
@@ -16,7 +16,7 @@ function appUrl() {
     if (u.protocol !== "https:" && !(u.protocol === "http:" && ["localhost", "127.0.0.1"].includes(u.hostname))) throw new Error("only https (or http://localhost) is allowed");
     return u;
   } catch (e) {
-    console.error("Invalid Schoolwell URL:", e.message);
+    console.error("Invalid Schoolsbell URL:", e.message);
     app.exit(1);
   }
 }
@@ -27,7 +27,7 @@ const BASE = () => appUrl();
 function createWindow() {
   const base = BASE();
   win = new BrowserWindow({
-    width: 1280, height: 820, minWidth: 900, minHeight: 600, title: "Schoolwell", icon: path.join(__dirname, "build", "icon.png"), show: false,
+    width: 1280, height: 820, minWidth: 900, minHeight: 600, title: "Schoolsbell", icon: path.join(__dirname, "build", "icon.png"), show: false,
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true },
   });
   win.once("ready-to-show", () => win.show());
@@ -49,10 +49,10 @@ app.whenReady().then(() => {
   let pendingFlush;
   ses.cookies.on("changed", () => { clearTimeout(pendingFlush); pendingFlush = setTimeout(() => ses.cookies.flushStore().catch(() => {}), 150); });
   app.on("before-quit", () => { ses.cookies.flushStore().catch(() => {}); });
-  // Only the camera/microphone (for face attendance and voice features) may be requested, and only by the Schoolwell origin.
+  // Only the camera/microphone (for face attendance and voice features) may be requested, and only by the Schoolsbell origin.
   session.defaultSession.setPermissionRequestHandler((wc, permission, cb) => cb(permission === "media" && new URL(wc.getURL()).origin === BASE().origin));
   Menu.setApplicationMenu(Menu.buildFromTemplate([
-    { label: "Schoolwell", submenu: [{ role: "reload" }, { role: "forceReload" }, { type: "separator" }, { role: "quit" }] },
+    { label: "Schoolsbell", submenu: [{ role: "reload" }, { role: "forceReload" }, { type: "separator" }, { role: "quit" }] },
     { label: "Edit", submenu: [{ role: "undo" }, { role: "redo" }, { type: "separator" }, { role: "cut" }, { role: "copy" }, { role: "paste" }, { role: "selectAll" }] },
     { label: "View", submenu: [{ role: "resetZoom" }, { role: "zoomIn" }, { role: "zoomOut" }, { type: "separator" }, { role: "togglefullscreen" }] },
   ]));

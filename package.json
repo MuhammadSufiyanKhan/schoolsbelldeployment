@@ -1,7 +1,7 @@
 {
   "name": "schoolwell",
   "private": true,
-  "description": "Schoolwell: school management for web, mobile (installable PWA) and desktop (Electron), on one Supabase database.",
+  "description": "Schoolsbell: school management for web, mobile (installable PWA) and desktop (Electron), on one Supabase database.",
   "scripts": {
     "test:rls": "node scripts/test-rls.mjs"
   },

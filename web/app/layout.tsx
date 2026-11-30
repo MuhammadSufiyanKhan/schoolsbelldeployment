@@ -6,10 +6,10 @@ import SW from "@/components/sw";
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Schoolwell · School management",
+  title: "Schoolsbell · School management",
   description: "Students, staff, HR, attendance, exams, fees and more in one system.",
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, title: "Schoolwell" },
+  appleWebApp: { capable: true, title: "Schoolsbell" },
   icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
 };
 export const viewport: Viewport = { themeColor: "#0f766e", width: "device-width", initialScale: 1 };

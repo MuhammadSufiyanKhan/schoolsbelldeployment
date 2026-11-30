@@ -2,7 +2,7 @@
   "name": "schoolwell-mobile",
   "version": "0.1.0",
   "private": true,
-  "description": "Android and iPhone app shell (Capacitor) around the Schoolwell web app.",
+  "description": "Android and iPhone app shell (Capacitor) around the Schoolsbell web app.",
   "scripts": {
     "add:android": "cap add android",
     "add:ios": "cap add ios",

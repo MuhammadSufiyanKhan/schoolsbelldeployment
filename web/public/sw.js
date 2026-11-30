@@ -1,4 +1,4 @@
-// Schoolwell service worker.
+// Schoolsbell service worker.
 // - After sign-in the app saves every screen the person may use (see components/offline-warmup.tsx), so the whole interface opens
 //   without internet. Online, pages are always fetched fresh (the saved copy is only used if the network fails or is very slow).
 // - Signing out wipes all of it from the device.
@@ -21,7 +21,7 @@ async function startPage() {
   const links = keys.filter((u) => u.pathname !== "/attendance" || u.search).sort((a, b) => a.pathname.localeCompare(b.pathname))
     .map((u) => `<li><a href="${u.pathname}${u.search}">${LABELS[u.pathname] ? LABELS[u.pathname] + (u.search ? " (class)" : "") : u.pathname}</a></li>`).join("");
   return new Response(
-    "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Schoolwell · offline</title>" +
+    "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Schoolsbell · offline</title>" +
     "<body style='font-family:system-ui,sans-serif;margin:0;background:#f6f7f5;color:#14201f'><div style='max-width:30rem;margin:0 auto;padding:2rem 1rem'>" +
     "<h2 style='color:#0f766e'>You're offline</h2><p>This screen isn't saved on this device. Fetching new data and saving changes need internet; the screens below are saved and open offline" +
     " (they show the data from the last time you were online). Attendance you mark is sent automatically when you're back online.</p>" +
