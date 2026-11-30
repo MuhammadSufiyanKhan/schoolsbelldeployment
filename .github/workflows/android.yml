@@ -3,6 +3,8 @@ name: Android app
 # bundle: add your keystore as repository secrets and switch the last step to `bundleRelease`.
 on:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -38,6 +40,20 @@ jobs:
         run: mkdir -p ~/.android && cp native/debug.keystore ~/.android/debug.keystore
       - run: ./gradlew assembleDebug
         working-directory: mobile/android
+      - name: Check the APK (signature, package, minimum Android version)
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          APK=$(ls android/app/build/outputs/apk/debug/*.apk | head -1)
+          ls -la "$APK"
+          $BT/apksigner verify --verbose --print-certs "$APK" | head -12
+          $BT/aapt2 dump badging "$APK" | grep -E "^package|sdkVersion|targetSdkVersion|native-code|uses-permission: name='android.permission.CAMERA'"
+      - name: Publish the APK as a direct download (no zip)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk Schoolwell.apk
+          gh release view android-latest >/dev/null 2>&1 || gh release create android-latest --title "Schoolwell Android (latest)" --notes "Debug-signed APK. Install over the previous one." --prerelease
+          gh release upload android-latest Schoolwell.apk --clobber
+        working-directory: mobile
       - uses: actions/upload-artifact@v4
         with:
           name: schoolwell-android-apk
