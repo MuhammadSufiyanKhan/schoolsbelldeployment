@@ -6,7 +6,7 @@ on:
   push:
     tags: ["desktop-v*"]
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     strategy:
@@ -25,6 +25,13 @@ jobs:
       - run: npx electron-builder --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"   # unsigned builds; add signing certificates as secrets to sign them
+      - name: Publish the installer as a direct download
+        shell: bash
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release view desktop-latest >/dev/null 2>&1 || gh release create desktop-latest --title "Schoolsbell desktop (latest)" --notes "Unsigned installers: Windows (.exe), macOS (.dmg), Linux (.AppImage, .deb)." --prerelease || true
+          for f in dist/*.exe dist/*.dmg dist/*.AppImage dist/*.deb; do [ -f "$f" ] && gh release upload desktop-latest "$f" --clobber; done
+          true
       - uses: actions/upload-artifact@v4
         with:
           name: schoolsbell-desktop-${{ matrix.os }}
