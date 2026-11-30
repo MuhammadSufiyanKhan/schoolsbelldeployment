@@ -16,7 +16,7 @@ begin
   perform set_config('statement_timeout', '20s', true);
   if not allow_write then
     perform set_config('transaction_read_only', 'on', true);
-    execute 'select coalesce(jsonb_agg(t), ''[]''::jsonb) from (' || regexp_replace(q, ';\s*$', '') || ') t' into r;
+    execute 'select coalesce(jsonb_agg(dev_q_), ''[]''::jsonb) from (' || regexp_replace(q, ';\s*$', '') || ') dev_q_' into r;
     return jsonb_build_object('rows', r);
   end if;
   execute q;
