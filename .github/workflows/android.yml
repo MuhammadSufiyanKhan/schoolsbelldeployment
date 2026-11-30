@@ -58,15 +58,24 @@ jobs:
           ls -la "$APK"
           $BT/apksigner verify --verbose --print-certs "$APK" | head -12
           $BT/aapt2 dump badging "$APK" | grep -E "^package|sdkVersion|targetSdkVersion|native-code|uses-permission: name='android.permission.CAMERA'"
+      - name: Build a second copy with a different app id (installs side by side if a leftover copy blocks the first)
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk ../Schoolwell.apk
+          sed -i 's/applicationId "com.schoolwell.app"/applicationId "com.schoolwell.school"/' app/build.gradle
+          grep -n applicationId app/build.gradle
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../Schoolwell-alt.apk
+        working-directory: mobile/android
       - name: Publish the APK as a direct download (no zip)
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk Schoolwell.apk
           gh release view android-latest >/dev/null 2>&1 || gh release create android-latest --title "Schoolwell Android (latest)" --notes "Debug-signed APK. Install over the previous one." --prerelease
-          gh release upload android-latest Schoolwell.apk --clobber
+          gh release upload android-latest Schoolwell.apk Schoolwell-alt.apk --clobber
         working-directory: mobile
       - uses: actions/upload-artifact@v4
         with:
           name: schoolwell-android-apk
-          path: mobile/android/app/build/outputs/apk/debug/*.apk
+          path: |
+            mobile/Schoolwell.apk
+            mobile/Schoolwell-alt.apk
           if-no-files-found: error
