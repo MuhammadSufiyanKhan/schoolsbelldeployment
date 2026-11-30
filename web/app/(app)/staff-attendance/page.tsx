@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { guard, can, scopeCampusId } from "@/lib/auth";
 import { supabase } from "@/lib/supabase/server";
-import { Card, PageHeader, Table, Btn, Flash, today, str, first, type SP } from "@/components/ui";
+import { LinkBtn, Card, PageHeader, Table, Btn, Flash, today, str, first, type SP } from "@/components/ui";
 
 async function mark(fd: FormData) {
   "use server";
@@ -29,7 +29,7 @@ export default async function StaffAttendance({ searchParams }: { searchParams: 
   const w = await can("staff_attendance", "add");
   return (
     <>
-      <PageHeader title="Staff attendance" />
+      <PageHeader title="Staff attendance"><LinkBtn href="/staff-attendance/history" ghost>📅 History</LinkBtn></PageHeader>
       <Flash msg={first(sp.msg)} />
       <Card>
         <form className="mb-4 flex items-end gap-2"><input type="date" name="date" defaultValue={date} className="max-w-[12rem]" /><button className="rounded-lg border border-line px-4 py-2 text-sm">Go</button></form>
