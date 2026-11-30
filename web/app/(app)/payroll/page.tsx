@@ -65,11 +65,11 @@ export default async function Payroll({ searchParams }: { searchParams: SP }) {
         {canAdd && <button formAction={generate} className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white dark:text-black">Prepare payslips for month</button>}</form></Card>
       <Card><Table head={["Staff", "Base", "Absent", "Deduction", "Bonus", "Advance", "EOBI", "Tax", "Net", "Status", ""]} empty={rows.length ? undefined : "No payslips for this month yet."}>
         {rows.map((r) => { const open = canEdit && r.status !== "paid"; return (
-          <tr key={r.id}><td className="font-medium"><Link className="hover:underline" href={`/payroll/${r.id}`}>{r.staff?.full_name}</Link></td><td>{money(r.base)}</td><td>{r.absent_days}</td><td>{money(r.deductions)}</td>
-            {open ? <td colSpan={4}><form action={adjust} className="flex gap-1"><input type="hidden" name="id" value={r.id} />{(["bonus", "advance", "eobi", "tax"] as const).map((k) => <input key={k} type="number" min={0} name={k} defaultValue={r[k]} title={k} className="!w-20 !px-1 !py-1 text-xs" />)}<Btn variant="ghost" className="!px-2 !py-1 text-xs">Set</Btn></form></td>
+          <tr key={r.id}><td className="font-medium">{open && <form id={`adj-${r.id}`} action={adjust}><input type="hidden" name="id" value={r.id} /></form>}<Link className="hover:underline" href={`/payroll/${r.id}`}>{r.staff?.full_name}</Link></td><td>{money(r.base)}</td><td>{r.absent_days}</td><td>{money(r.deductions)}</td>
+            {open ? (["bonus", "advance", "eobi", "tax"] as const).map((k) => <td key={k}><input form={`adj-${r.id}`} type="number" min={0} name={k} defaultValue={r[k]} title={k} aria-label={k} className="!w-full !min-w-[4.5rem] !px-2 !py-1 text-xs" /></td>)
               : <><td>{money(r.bonus)}</td><td>{money(r.advance)}</td><td>{money(r.eobi)}</td><td>{money(r.tax)}</td></>}
             <td className="font-semibold">{money(r.net)}</td><td><Badge tone={r.status === "paid" ? "ok" : "warn"}>{r.status === "paid" ? "Paid " + r.paid_on : "Unpaid"}</Badge></td>
-            <td>{open && <form action={pay}><input type="hidden" name="id" value={r.id} /><Btn className="!px-2 !py-1 text-xs">Mark paid</Btn></form>}</td></tr>); })}
+            <td className="whitespace-nowrap">{open && <div className="flex gap-1"><Btn form={`adj-${r.id}`} variant="ghost" className="!px-2 !py-1 text-xs">Set</Btn><form action={pay}><input type="hidden" name="id" value={r.id} /><Btn className="!px-2 !py-1 text-xs">Mark paid</Btn></form></div>}</td></tr>); })}
       </Table></Card>
     </>
   );
