@@ -8,3 +8,5 @@ export function monthDays(month: string): string[] {   // every date of the mont
 }
 export const TONE: Record<string, string> = { P: "text-teal-700 dark:text-teal-300", A: "text-red-600 font-bold", L: "text-amber-600 font-semibold", LV: "text-sky-600 font-semibold" };
 export const csvCell = (v: unknown) => { const s = String(v ?? ""); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+/** First day of the next month, for an exclusive upper bound (so 30-day months and February work). */
+export const nextMonthStart = (month: string) => { const [y, m] = month.split("-").map(Number); return new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10); };

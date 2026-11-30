@@ -1,6 +1,6 @@
 import { guard, scopeCampusId } from "@/lib/auth";
 import { supabase } from "@/lib/supabase/server";
-import { monthOf, monthDays, TONE } from "@/lib/att-history";
+import { monthOf, monthDays, nextMonthStart, TONE } from "@/lib/att-history";
 import { Card, PageHeader, LinkBtn, first, type SP } from "@/components/ui";
 
 const LABEL: Record<string, string> = { P: "P", A: "A", L: "LV" };   // staff "L" means leave
@@ -9,7 +9,7 @@ export default async function StaffAttendanceHistory({ searchParams }: { searchP
   await guard("staff_attendance");   // HR, vice principal, principal and head office. Teachers have no access (row level security).
   const sp = await searchParams; const sb = await supabase(); const month = monthOf(first(sp.month)); const campus = await scopeCampusId();
   let q = sb.from("staff").select("id,full_name,designation").neq("status", "resigned").order("full_name"); if (campus) q = q.eq("campus_id", campus);
-  const [{ data: staff }, { data: att }] = await Promise.all([q, sb.from("staff_attendance").select("staff_id,date,status").gte("date", `${month}-01`).lte("date", `${month}-31`).limit(20000)]);
+  const [{ data: staff }, { data: att }] = await Promise.all([q, sb.from("staff_attendance").select("staff_id,date,status").gte("date", `${month}-01`).lt("date", nextMonthStart(month)).limit(20000)]);
   const days = monthDays(month); const marked = days.filter((d) => (att ?? []).some((a) => a.date === d));
   const grid = new Map<string, string>((att ?? []).map((a) => [`${a.staff_id}|${a.date}`, a.status]));
   return (

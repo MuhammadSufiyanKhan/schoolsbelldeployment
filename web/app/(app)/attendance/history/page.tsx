@@ -1,6 +1,6 @@
 import { guard } from "@/lib/auth";
 import { supabase } from "@/lib/supabase/server";
-import { monthOf, monthDays, TONE } from "@/lib/att-history";
+import { monthOf, monthDays, nextMonthStart, TONE } from "@/lib/att-history";
 import { Card, PageHeader, LinkBtn, Table, Badge, first, today, type SP } from "@/components/ui";
 
 const LABEL: Record<string, string> = { P: "P", A: "A", L: "L", LV: "LV" };
@@ -14,7 +14,7 @@ export default async function AttendanceHistory({ searchParams }: { searchParams
   const days = monthDays(month);
   const [{ data: studs }, { data: att }, { data: dayRows }] = await Promise.all([
     sb.from("students").select("id,admission_no,full_name,roll_no").eq("class_id", cls).eq("status", "active").order("roll_no").order("full_name"),
-    sb.from("attendance").select("student_id,date,status").eq("class_id", cls).gte("date", `${month}-01`).lte("date", `${month}-31`).limit(20000),
+    sb.from("attendance").select("student_id,date,status").eq("class_id", cls).gte("date", `${month}-01`).lt("date", nextMonthStart(month)).limit(20000),
     sb.from("attendance").select("class_id,status").eq("date", day).limit(20000),
   ]);
   const grid = new Map<string, string>((att ?? []).map((a) => [`${a.student_id}|${a.date}`, a.status]));
