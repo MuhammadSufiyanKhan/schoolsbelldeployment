@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
-const PUBLIC = ["/login", "/join", "/manifest.webmanifest", "/sw.js", "/icon.svg", "/dev/login"];
+const PUBLIC = ["/login", "/join", "/manifest.webmanifest", "/sw.js", "/icon.svg", "/dev/login", "/register-school"];
 // The developer panel lives at /dev and is reachable ONLY on the developer hostname(s). On every other host /dev does not exist,
 // and the developer host shows nothing but /dev. (Developers are also checked by email in lib/dev.ts on every page and action.)
 const DEV_HOSTS = () => (process.env.DEV_ADMIN_HOSTS ?? "").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);

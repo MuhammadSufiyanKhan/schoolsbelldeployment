@@ -23,7 +23,7 @@ async function login(_prev: LoginState, fd: FormData): Promise<LoginState> {
 }
 
 export default async function Login({ searchParams }: { searchParams: SP }) {
-  if (await getProfile()) redirect("/");
+  { const me = await getProfile(); if (me) redirect(me.school_active ? "/" : "/pending"); }
   const sp = await searchParams;
   return (
     <main className="mx-auto flex min-h-screen max-w-sm items-center px-4">
@@ -32,6 +32,7 @@ export default async function Login({ searchParams }: { searchParams: SP }) {
         {first(sp.err) && <div className="rounded-lg bg-red-500/15 px-4 py-2 text-sm text-red-700 dark:text-red-300">{first(sp.err)}</div>}
         <LoginForm action={login} />
         <p className="text-center text-sm text-mute">Parent? <Link href="/join" className="text-brand underline">Join with your child&apos;s details</Link></p>
+        <p className="text-center text-sm text-mute">New school? <Link href="/register-school" className="text-brand underline">Register your school</Link></p>
       </Card>
     </main>
   );

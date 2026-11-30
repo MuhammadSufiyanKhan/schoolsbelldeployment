@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { supabase } from "./supabase/server";
 import { isFamily, type Action, type Module, type Role } from "./perm";
 
-export type Profile = { id: string; email: string; school_id: string; campus_id: string | null; role: Role; full_name: string; must_change_password: boolean };
+export type Profile = { id: string; email: string; school_id: string; campus_id: string | null; role: Role; full_name: string; must_change_password: boolean; school_active: boolean };
 export type Campus = { id: string; name: string };
 
 /** The signed-in user's id and email, read from the session token without a network call. */
@@ -21,8 +21,11 @@ const getClaims = cache(async () => {
 export const getProfile = cache(async (): Promise<Profile | null> => {
   const c = await getClaims();
   if (!c?.sub) return null;
-  const { data } = await (await supabase()).from("profiles").select("id,school_id,campus_id,role,full_name,must_change_password").eq("id", c.sub).maybeSingle();
-  return data ? ({ ...data, email: String(c.email ?? "") } as Profile) : null;
+  // The school comes back embedded: row level security only shows a school that is active, so a pending or suspended school reads as null.
+  const { data } = await (await supabase()).from("profiles").select("id,school_id,campus_id,role,full_name,must_change_password,schools(status)").eq("id", c.sub).maybeSingle();
+  if (!data) return null;
+  const { schools, ...rest } = data as unknown as Omit<Profile, "email" | "school_active"> & { schools: { status: string } | null };
+  return { ...rest, email: String(c.email ?? ""), school_active: schools?.status === "active" } as Profile;
 });
 
 // Row level security returns only this school's permission rows (a few dozen), so they are fetched at the same time as the profile
@@ -53,6 +56,7 @@ export const can = async (m: Module, a: Action = "view") => {
 export async function requireProfile(): Promise<Profile> {
   const p = await getProfile();
   if (!p) redirect("/login");
+  if (!p.school_active) redirect("/pending");   // waiting for approval, or suspended
   return p;
 }
 /** Server-side authorization for pages and actions. The database enforces the same rules again through RLS. */

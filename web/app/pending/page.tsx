@@ -1,0 +1,22 @@
+import { redirect } from "next/navigation";
+import { supabase } from "@/lib/supabase/server";
+import { getProfile } from "@/lib/auth";
+import { Card } from "@/components/ui";
+
+async function signOut() { "use server"; await (await supabase()).auth.signOut(); redirect("/login"); }
+export default async function Pending() {
+  const p = await getProfile();
+  if (!p) redirect("/login");
+  if (p.school_active) redirect("/");
+  const { data: status } = await (await supabase()).rpc("my_school_status");
+  return (
+    <main className="mx-auto flex min-h-screen max-w-md items-center px-4 py-8">
+      <Card className="w-full space-y-4 text-center">
+        <div className="text-2xl font-bold text-brand">Schoolwell</div>
+        {status === "suspended" ? (<><h1 className="text-lg font-semibold">Access suspended</h1><p className="text-sm text-mute">This school&apos;s access has been paused. Please contact Schoolwell support.</p></>)
+          : (<><h1 className="text-lg font-semibold">Your school is waiting for approval</h1><p className="text-sm text-mute">Thank you for registering, {p.full_name}. We check every new school before it goes live. You can sign in again later; once it is approved you will land straight in your school.</p></>)}
+        <form action={signOut}><button className="rounded-lg border border-line px-4 py-2 text-sm">Sign out</button></form>
+      </Card>
+    </main>
+  );
+}
