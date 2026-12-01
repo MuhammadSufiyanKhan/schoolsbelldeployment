@@ -21,3 +21,45 @@ input[type=checkbox], input[type=radio] { width:auto; }
 @media print {
   :root.dark { --bg:#f6f7f5; --fg:#14201f; --card:#ffffff; --line:#e3e8e6; --mute:#5d6b69; --brand:#0f766e; color-scheme: light; }
 }
+
+/* ───────── Interaction polish: pointer cursors and small hover / press effects ─────────
+   Everything lives in the components layer, so any utility class on an element can still override it.
+   Hover effects apply only where a real pointer exists (not on touch screens), and all motion is removed for people who ask for reduced motion. */
+@layer components {
+  /* the cursor says "you can click this" */
+  a[href], button, [role="button"], summary, select, input[type="checkbox"], input[type="radio"], input[type="file"], input[type="submit"],
+  input[type="date"]::-webkit-calendar-picker-indicator, input[type="month"]::-webkit-calendar-picker-indicator, input[type="time"]::-webkit-calendar-picker-indicator,
+  label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { cursor: pointer; }
+  button:disabled, [aria-disabled="true"], select:disabled, input:disabled { cursor: not-allowed; }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); }
+
+  /* smooth changes instead of sudden jumps */
+  a, button, select, summary, input, textarea, [role="button"], tbody tr {
+    transition: background-color .16s ease, color .16s ease, border-color .16s ease, box-shadow .16s ease, transform .16s ease, opacity .16s ease;
+  }
+  /* a clear focus ring for keyboard users */
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+  @media (hover: hover) {
+    /* buttons and button-like links rise slightly; text-style buttons (underlined) are left alone */
+    button:not(:disabled):not(.underline):hover, a[href][class*="rounded"][class*="border"]:hover, a[href][class*="bg-brand"]:hover { transform: translateY(-1px); box-shadow: 0 3px 10px rgb(0 0 0 / .14); }
+    a[href].underline:hover, button.underline:hover { opacity: .75; }
+    /* fields hint that they can be clicked */
+    input:not(:disabled):not([type="checkbox"]):not([type="radio"]):hover, select:not(:disabled):hover, textarea:not(:disabled):hover { border-color: color-mix(in srgb, var(--brand) 55%, var(--line)); }
+    /* table rows light up under the pointer */
+    tbody tr:hover { background-color: color-mix(in srgb, var(--line) 45%, transparent); }
+    /* menu items: the icon nudges and grows a little */
+    aside nav a > span:first-child { display: inline-block; transition: transform .16s ease; }
+    aside nav a:hover > span:first-child { transform: translateX(2px) scale(1.15); }
+    /* the theme switch gives a playful turn */
+    button[aria-label^="Theme:"]:hover { transform: rotate(18deg) scale(1.1); }
+    /* cards that are links, and the logo */
+    a[href] > img:hover, img[src$="icon.svg"]:hover { transform: scale(1.06); }
+  }
+  /* pressing feels physical */
+  button:not(:disabled):active, a[href][class*="rounded"][class*="border"]:active, a[href][class*="bg-brand"]:active { transform: translateY(0) scale(.97); box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  button:hover, a:hover, button:active, a:active { transform: none !important; }
+}
