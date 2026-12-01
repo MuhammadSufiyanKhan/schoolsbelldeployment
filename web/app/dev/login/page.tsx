@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { supabase } from "@/lib/supabase/server";
-import { devEmails, devUser } from "@/lib/dev";
+import { isDevEmail, devUser } from "@/lib/dev";
 import ThemeToggle from "@/components/theme-toggle";
 import { Card, Field, Btn, Flash, first, type SP } from "@/components/ui";
 
@@ -14,7 +14,7 @@ async function login(fd: FormData) {
   const sb = await supabase();
   const { error } = await sb.auth.signInWithPassword({ email, password });
   // The same message for a wrong password and for a login that is not a developer, so it reveals nothing.
-  if (error || !devEmails().includes(email)) { await sb.auth.signOut(); redirect("/dev/login?err=Sign-in+failed"); }
+  if (error || !(await isDevEmail(email))) { await sb.auth.signOut(); redirect("/dev/login?err=Sign-in+failed"); }
   redirect("/dev");
 }
 export default async function DevLogin({ searchParams }: { searchParams: SP }) {

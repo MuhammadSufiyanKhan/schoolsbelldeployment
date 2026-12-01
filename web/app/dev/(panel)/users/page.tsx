@@ -54,7 +54,8 @@ async function deleteLogin(fd: FormData) {
 
 export default async function Users({ searchParams }: { searchParams: SP }) {
   const me = await devGuard(); const sp = await searchParams; const db = admin();
-  const [{ data: list }, { data: profiles }, { data: schools }] = await Promise.all([db.auth.admin.listUsers({ perPage: 200 }), db.from("profiles").select("id,role,full_name,school_id"), db.from("schools").select("id,name").order("created_at")]);
+  const [{ data: list }, { data: profiles }, { data: schools }, { data: devRows }] = await Promise.all([db.auth.admin.listUsers({ perPage: 200 }), db.from("profiles").select("id,role,full_name,school_id"), db.from("schools").select("id,name").order("created_at"), db.from("developers").select("email")]);
+  const devSet = new Set([...devEmails(), ...(devRows ?? []).map((d) => d.email)]);
   const sn = new Map((schools ?? []).map((x) => [x.id, x.name]));
   const pm = new Map((profiles ?? []).map((p) => [p.id, p]));
   return (
@@ -63,7 +64,7 @@ export default async function Users({ searchParams }: { searchParams: SP }) {
       <Flash msg={first(sp.msg)} err={first(sp.err)} />
       <div className="grid gap-4 xl:grid-cols-[2fr_1fr]">
         <Card><div className="overflow-x-auto"><Table head={["Email", "School", "Role", "Name", "Last sign-in", "Actions"]}>
-          {(list?.users ?? []).map((x) => { const p = pm.get(x.id); const isDev = devEmails().includes((x.email ?? "").toLowerCase()); return (
+          {(list?.users ?? []).map((x) => { const p = pm.get(x.id); const isDev = devSet.has((x.email ?? "").toLowerCase()); return (
             <tr key={x.id} className="align-top"><td className="text-xs">{x.email}{isDev && <span className="ml-1 rounded bg-brand px-1 text-[10px] text-white dark:text-black">dev</span>}</td>
               <td className="text-xs">{p ? sn.get(p.school_id) : "—"}</td><td><form action={setRole} className="flex gap-1"><input type="hidden" name="id" value={x.id} />{p ? <><select name="role" defaultValue={p.role} className="!py-0.5 text-xs">{ROLES.map((r) => <option key={r}>{r}</option>)}</select><button className="text-xs underline">set</button></> : <span className="text-xs text-mute">no profile</span>}</form></td>
               <td className="text-xs">{p?.full_name}</td><td className="whitespace-nowrap text-xs">{x.last_sign_in_at?.slice(0, 16).replace("T", " ") ?? "never"}</td>
