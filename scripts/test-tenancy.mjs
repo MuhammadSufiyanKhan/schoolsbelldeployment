@@ -17,6 +17,7 @@ async function mkSchool(label) {
   const slug = `tt-${label}-${tag}`;
   const r = await svc.rpc("dev_create_school", { p_name: `Tenancy test ${label}`, p_slug: slug, p_campus: "Main" }); if (r.error) throw r.error;
   const { school_id, campus_id } = r.data;
+  await svc.from("schools").update({ mfa_policy: "off" }).eq("id", school_id);   // this test signs in with passwords only; two-step is tested separately
   const email = `tt-${label}-${tag}@schoolwell.test`;
   const u = await svc.auth.admin.createUser({ email, password: pw, email_confirm: true }); if (u.error) throw u.error;
   await svc.from("profiles").insert({ id: u.data.user.id, school_id, campus_id: null, role: "super_admin", full_name: `Principal ${label}`, must_change_password: false });
