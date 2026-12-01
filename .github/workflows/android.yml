@@ -29,8 +29,9 @@ jobs:
                  '    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n'
                  '    <uses-feature android:name="android.hardware.camera" android:required="false" />\n'
                  '    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />\n')
+          q = ('    <queries>\n        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>\n    </queries>\n')   # lets the app find the phone's speech engine (read aloud)
           if "android.permission.CAMERA" not in s:
-              s = s.replace("<application", add + "    <application", 1)
+              s = s.replace("<application", add + q + "    <application", 1)
           open(p, "w").write(s)
           PY
           grep -n "permission\|uses-feature" android/app/src/main/AndroidManifest.xml
