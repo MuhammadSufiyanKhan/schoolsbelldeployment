@@ -57,7 +57,7 @@ input[type=checkbox], input[type=radio] { width:auto; }
     a[href] > img:hover, img[src$="icon.svg"]:hover { transform: scale(1.06); }
   }
   /* pressing feels physical */
-  button:not(:disabled):active, a[href][class*="rounded"][class*="border"]:active, a[href][class*="bg-brand"]:active { transform: translateY(0) scale(.97); box-shadow: none; }
+  button:not(:disabled):not(.underline):active, a[href][class*="rounded"][class*="border"]:active, a[href][class*="bg-brand"]:active { transform: translateY(0) scale(.97); box-shadow: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
