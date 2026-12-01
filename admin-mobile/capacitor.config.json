@@ -3,9 +3,10 @@
   "appName": "Schoolsbell Developer",
   "webDir": "www",
   "server": {
-    "url": "https://schoolwell-admin.vercel.app/dev",
+    "url": "https://schoolsbell-admin.vercel.app/dev",
     "cleartext": false,
     "allowNavigation": [
+      "schoolsbell-admin.vercel.app",
       "schoolwell-admin.vercel.app"
     ]
   },

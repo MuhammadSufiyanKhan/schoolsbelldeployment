@@ -3,10 +3,17 @@
   "appName": "Schoolsbell",
   "webDir": "www",
   "server": {
-    "url": "https://schoolwell.vercel.app",
+    "url": "https://schoolsbell.vercel.app",
     "cleartext": false,
-    "allowNavigation": ["schoolwell.vercel.app"]
+    "allowNavigation": [
+      "schoolsbell.vercel.app",
+      "schoolwell.vercel.app"
+    ]
   },
-  "android": { "allowMixedContent": false },
-  "ios": { "contentInset": "always" }
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "always"
+  }
 }
