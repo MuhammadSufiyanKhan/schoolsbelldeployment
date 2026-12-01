@@ -9,7 +9,14 @@ export default async function Pending() {
   const p = await getProfile();
   if (!p) redirect("/login");
   if (p.school_active) redirect("/");
-  const { data: status } = await (await supabase()).rpc("my_school_status");
+  const { data: acc } = await (await supabase()).rpc("my_access");
+  const a = acc as { status: string | null; aal: string; has_factor: boolean; required: boolean } | null;
+  const status = a?.status;
+  if (status === "active") {   // blocked only by two-step: send them to the right step
+    if (a?.has_factor && a.aal !== "aal2") redirect("/2fa");
+    if (a?.required && !a.has_factor) redirect("/2fa/setup");
+    redirect("/");
+  }
   return (
     <main className="mx-auto flex min-h-screen max-w-md items-center px-4 py-8">
       <div className="fixed right-3 top-3 z-10"><ThemeToggle variant="icon" /></div>

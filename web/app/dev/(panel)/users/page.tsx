@@ -41,6 +41,15 @@ async function setRole(fd: FormData) {
   await devLog(u.email, "set role", id, { role, error: error?.message });
   redirect(error ? "/dev/users?err=" + encodeURIComponent(error.message) : "/dev/users?msg=Role+changed");
 }
+async function reset2step(fd: FormData) {
+  "use server";
+  const u = await devGuard(); const id = String(fd.get("id")); const db = admin();
+  const { data } = await db.auth.admin.mfa.listFactors({ userId: id });
+  for (const f of data?.factors ?? []) await db.auth.admin.mfa.deleteFactor({ id: f.id, userId: id });
+  const { data: who } = await db.auth.admin.getUserById(id);
+  await devLog(u.email, "reset 2-step", who.user?.email ?? id, { removed: data?.factors?.length ?? 0 });
+  redirect("/dev/users?msg=" + encodeURIComponent(`Two-step reset for ${who.user?.email ?? "that login"}. They set it up again at the next sign-in.`));
+}
 async function deleteLogin(fd: FormData) {
   "use server";
   const u = await devGuard(); const id = String(fd.get("id"));
@@ -68,7 +77,7 @@ export default async function Users({ searchParams }: { searchParams: SP }) {
             <tr key={x.id} className="align-top"><td className="text-xs">{x.email}{isDev && <span className="ml-1 rounded bg-brand px-1 text-[10px] text-white dark:text-black">dev</span>}</td>
               <td className="text-xs">{p ? sn.get(p.school_id) : "—"}</td><td><form action={setRole} className="flex gap-1"><input type="hidden" name="id" value={x.id} />{p ? <><select name="role" defaultValue={p.role} className="!py-0.5 text-xs">{ROLES.map((r) => <option key={r}>{r}</option>)}</select><button className="text-xs underline">set</button></> : <span className="text-xs text-mute">no profile</span>}</form></td>
               <td className="text-xs">{p?.full_name}</td><td className="whitespace-nowrap text-xs">{x.last_sign_in_at?.slice(0, 16).replace("T", " ") ?? "never"}</td>
-              <td className="space-y-1"><form action={setPassword} className="flex gap-1"><input type="hidden" name="id" value={x.id} /><input name="password" placeholder="new password" className="!py-0.5 text-xs" /><button className="text-xs underline">change</button></form>
+              <td className="space-y-1"><form action={reset2step}><input type="hidden" name="id" value={x.id} /><button className="text-xs underline">reset 2-step</button></form><form action={setPassword} className="flex gap-1"><input type="hidden" name="id" value={x.id} /><input name="password" placeholder="new password" className="!py-0.5 text-xs" /><button className="text-xs underline">change</button></form>
                 {x.id !== me.id && <form action={deleteLogin} className="flex gap-1"><input type="hidden" name="id" value={x.id} /><input name="confirm" placeholder="type DELETE" className="!py-0.5 text-xs" /><button className="text-xs text-red-600 underline">delete</button></form>}</td></tr>); })}
         </Table></div></Card>
         <Card><h2 className="mb-2 font-semibold">New login</h2><form action={createLogin} className="space-y-2">

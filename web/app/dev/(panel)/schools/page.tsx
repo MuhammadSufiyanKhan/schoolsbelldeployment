@@ -53,6 +53,14 @@ async function setStatus(fd: FormData) {
   await devLog(u.email, `school ${status}`, sch?.slug ?? sid, { error: error?.message });
   error ? err(error.message) : msg(`${sch?.name} is now ${status}.${status === "suspended" ? " Its people can no longer read or change anything." : ""}`);
 }
+async function setPolicy(fd: FormData) {
+  "use server";
+  const u = await devGuard(); const sid = String(fd.get("school_id")), policy = String(fd.get("policy"));
+  if (!["off", "office", "staff"].includes(policy)) err("Unknown policy");
+  const { error } = await admin().from("schools").update({ mfa_policy: policy }).eq("id", sid);
+  await devLog(u.email, "two-step policy", sid, { policy, error: error?.message });
+  error ? err(error.message) : msg("Two-step sign-in policy saved");
+}
 async function deleteSchool(fd: FormData) {
   "use server";
   const u = await devGuard(); const sid = String(fd.get("school_id")); const db = admin();
@@ -71,7 +79,7 @@ async function deleteSchool(fd: FormData) {
 
 export default async function Schools({ searchParams }: { searchParams: SP }) {
   await devGuard(); const sp = await searchParams; const db = admin();
-  const { data: schools } = await db.from("schools").select("id,name,slug,created_at,status,contact,source").order("created_at");
+  const { data: schools } = await db.from("schools").select("id,name,slug,created_at,status,contact,source,mfa_policy").order("created_at");
   const rows = await Promise.all((schools ?? []).map(async (s) => {
     const n = async (t: string) => (await db.from(t).select("*", { count: "exact", head: true }).eq("school_id", s.id)).count ?? 0;
     const [campuses, students, staff, logins] = await Promise.all([n("campuses"), n("students"), n("staff"), n("profiles")]);
@@ -82,9 +90,9 @@ export default async function Schools({ searchParams }: { searchParams: SP }) {
       <PageHeader title="Schools" sub="Every school is a separate tenant: its own students, staff, fees, logins and settings. No school can see another's data." />
       <Flash msg={first(sp.msg)} err={first(sp.err)} />
       <div className="grid gap-4 xl:grid-cols-[2fr_1fr]">
-        <Card><div className="overflow-x-auto"><Table head={["School", "Status", "Code", "Campuses", "Students", "Staff", "Logins", "Actions"]}>
+        <Card><div className="overflow-x-auto"><Table head={["School", "Status", "Two-step", "Code", "Campuses", "Students", "Staff", "Logins", "Actions"]}>
           {rows.map((s) => (
-            <tr key={s.id} className="align-top"><td className="font-medium">{s.name}<div className="text-[10px] text-mute">{s.created_at.slice(0, 10)}{s.source === "self" ? " · self-registered" : ""}</div>{s.contact && <div className="max-w-[16rem] text-[10px] text-mute">{s.contact}</div>}</td><td><span className={`rounded px-1.5 py-0.5 text-xs ${s.status === "active" ? "bg-teal-600/20" : s.status === "pending" ? "bg-amber-500/30 font-semibold" : "bg-red-600/25"}`}>{s.status}</span></td><td className="font-mono text-xs">{s.slug}</td><td>{s.campuses}</td><td>{s.students}</td><td>{s.staff}</td><td>{s.logins}</td>
+            <tr key={s.id} className="align-top"><td className="font-medium">{s.name}<div className="text-[10px] text-mute">{s.created_at.slice(0, 10)}{s.source === "self" ? " · self-registered" : ""}</div>{s.contact && <div className="max-w-[16rem] text-[10px] text-mute">{s.contact}</div>}</td><td><span className={`rounded px-1.5 py-0.5 text-xs ${s.status === "active" ? "bg-teal-600/20" : s.status === "pending" ? "bg-amber-500/30 font-semibold" : "bg-red-600/25"}`}>{s.status}</span></td><td><form action={setPolicy} className="flex gap-1"><input type="hidden" name="school_id" value={s.id} /><select name="policy" defaultValue={s.mfa_policy} className="!py-0.5 text-xs"><option value="off">Optional</option><option value="office">Required: office roles</option><option value="staff">Required: all staff</option></select><button className="text-xs underline">save</button></form></td><td className="font-mono text-xs">{s.slug}</td><td>{s.campuses}</td><td>{s.students}</td><td>{s.staff}</td><td>{s.logins}</td>
               <td className="space-y-1 text-xs">
                 <form action={setStatus} className="flex gap-2"><input type="hidden" name="school_id" value={s.id} />{s.status !== "active" && <button name="status" value="active" className="font-semibold text-teal-700 underline dark:text-teal-300">{s.status === "pending" ? "Approve" : "Reactivate"}</button>}{s.status === "active" && <button name="status" value="suspended" className="text-red-600 underline">Suspend</button>}</form>
                 <form action={addCampus} className="flex gap-1"><input type="hidden" name="school_id" value={s.id} /><input name="name" placeholder="new campus name" className="!py-0.5 text-xs" /><button className="underline">add</button></form>
