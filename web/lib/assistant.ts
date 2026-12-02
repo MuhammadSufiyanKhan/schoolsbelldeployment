@@ -5,7 +5,7 @@ import { askJson } from "./ai";
 import { can, activeCampus, type Profile } from "./auth";
 import { saveAttendance } from "./attendance";
 
-// Ilmi: the assistant inside Schoolsbell. The AI only works out WHAT the person wants (an "intent"); all lookups, names and changes are done here,
+// Sabaq: the assistant inside Schoolsbell. The AI only works out WHAT the person wants (an "intent"); all lookups, names and changes are done here,
 // under the person's own permissions, and nothing is changed until they press Confirm.
 
 const strs = z.array(z.union([z.string(), z.number()]).transform(String)).optional().catch(undefined);
@@ -27,7 +27,7 @@ export type Proposal =
   | { kind: "attendance"; classId: string; date: string; marks: Record<string, string>; summary: string }
   | { kind: "diary"; classId: string; subjectId: string; date: string; classwork_en: string; classwork_ur: string; homework_en: string; homework_ur: string; summary: string }
   | { kind: "notice"; title: string; body: string; audience: "all" | "staff" | "parents"; summary: string };
-export type IlmiResult = { reply: string; proposal?: Proposal };
+export type AssistantResult = { reply: string; proposal?: Proposal };
 
 type Person = { token: string; id: string; name: string; classId?: string };
 const norm = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
@@ -56,7 +56,7 @@ function pick<T extends { full_name: string }>(ref: string, pool: T[], people: P
   return { problem: m.length ? `“${ref}” could be ${m.map((x) => x.full_name).join(" or ")}` : `I couldn't find “${ref}” in that class` };
 }
 
-export async function ilmi(p: Profile, message: string, today: string): Promise<IlmiResult> {
+export async function assistant(p: Profile, message: string, today: string): Promise<AssistantResult> {
   const sb = await supabase();
   const [{ data: stu }, { data: stf }, { data: classes }] = await Promise.all([
     sb.from("students").select("id,full_name,class_id").eq("status", "active").limit(3000),
@@ -70,7 +70,7 @@ export async function ilmi(p: Profile, message: string, today: string): Promise<
   const classLabel = (c: { name: string; section: string }) => `${c.name}-${c.section}`;
   const out = await askJson(Intent, {
     who: p.id, maxOutputTokens: 1500,
-    system: `You are Ilmi, the assistant inside a school management system. You NEVER change anything yourself: you work out what the staff member wants and return it as JSON; the system prepares it and a person confirms. Today is ${today}. ` +
+    system: `You are Sabaq, the assistant inside a school management system. You NEVER change anything yourself: you work out what the staff member wants and return it as JSON; the system prepares it and a person confirms. Today is ${today}. ` +
       `Classes: ${(classes ?? []).map(classLabel).join(", ") || "none yet"}. People's names in the message were replaced by codes like {S12} (student) or {T3} (teacher): keep codes exactly as given. ` +
       "Choose ONE intent. mark_attendance: marking a class present except some children (class_name, optional date as YYYY-MM-DD, absent/late/leave as lists of codes or names). low_attendance: students below an attendance percentage (optional class_name, threshold default 75). " +
       "post_notice: write a clear, polite notice (notice.title, notice.body, audience all|staff|parents). suggest_cover: arrange cover for an absent teacher (teacher code or name, optional date). " +

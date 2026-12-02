@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getActiveProfile } from "@/lib/auth";
 import { isFamily } from "@/lib/perm";
-import { confirmProposal } from "@/lib/ilmi";
+import { confirmProposal } from "@/lib/assistant";
 
 export async function POST(req: Request) {
   const p = await getActiveProfile();

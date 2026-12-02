@@ -20,7 +20,7 @@ duplicate check) · **timetables** by class, teacher and room (a teacher or room
 voiding with a reason · notices · **parent app** (sign up with the child's roll number and date of birth; sees only their own children's attendance, published results,
 report cards, fees and timetable) · append-only audit log screen.
 
-**Not built yet:** all the AI features (face attendance, marking from photos, AI Urdu remarks and voice, the spoken diary, the Ilmi assistant, AI timetable, MCQ tests,
+**Not built yet:** all the AI features (face attendance, marking from photos, AI Urdu remarks and voice, the spoken diary, the Sabaq assistant, AI timetable, MCQ tests,
 lesson planner), certificates and ID cards, accounts and books (vouchers, bank reconciliation), WhatsApp messages, homework diary, parent-teacher meetings, online admissions
 form, file uploads (admission documents are a checklist only), push notifications. Report-card remarks are rule-based drafts, not AI.
 
@@ -83,7 +83,7 @@ The AI only proposes; a person checks and confirms before anything is saved.
 
 | Feature | Where |
 |---|---|
-| Ilmi, the assistant that acts (attendance, notices, homework, low-attendance list, cover suggestions) | `/ilmi` |
+| Sabaq, the assistant that acts (attendance, notices, homework, low-attendance list, cover suggestions) | `/assistant` |
 | Marking from photos | Exam → "Mark from photos" |
 | Bubble (OMR) sheets from the camera | Exam → "Bubble sheets" |
 | Report card remarks (English + Urdu) | Exam → Remarks → "Write with AI" |
