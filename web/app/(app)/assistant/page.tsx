@@ -7,9 +7,9 @@ export default async function AssistantPage() {
   await requireStaff();
   return (
     <>
-      <PageHeader title="Sabaq" sub="The assistant that does the work. You confirm every change." />
-      {aiReady() ? <AssistantChat /> : <Card><p className="text-sm">Sabaq is not set up yet. Add <code>GEMINI_API_KEY</code> in the hosting settings.</p></Card>}
-      <p className="mt-3 text-xs text-mute">Powered by Google Gemini (free tier). Students&apos; and teachers&apos; names are replaced by codes before your message is sent, and put back here. Sabaq sees only what your account is allowed to see.</p>
+      <PageHeader title="Ustaad Assistant" sub="The assistant that does the work. You confirm every change." />
+      {aiReady() ? <AssistantChat /> : <Card><p className="text-sm">Ustaad is not set up yet. Add <code>GEMINI_API_KEY</code> in the hosting settings.</p></Card>}
+      <p className="mt-3 text-xs text-mute">Powered by Google Gemini (free tier). Students&apos; and teachers&apos; names are replaced by codes before your message is sent, and put back here. Ustaad sees only what your account is allowed to see.</p>
     </>
   );
 }

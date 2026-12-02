@@ -7,7 +7,7 @@ const IDEAS = ["Mark Class 1-A present except two children", "Which students are
 const localToday = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
 export default function AssistantChat() {
-  const [msgs, setMsgs] = useState<Msg[]>([{ from: "bot", text: "Hello! I'm Sabaq. Tell me what you need in a sentence. I prepare it, you check it, and nothing happens until you press Confirm." }]);
+  const [msgs, setMsgs] = useState<Msg[]>([{ from: "bot", text: "Hello! I'm Ustaad, your school assistant. Tell me what you need in a sentence. I prepare it, you check it, and nothing happens until you press Confirm." }]);
   const [text, setText] = useState(""); const [busy, setBusy] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const push = (m: Msg) => { setMsgs((x) => [...x, m]); setTimeout(() => end.current?.scrollIntoView({ behavior: "smooth" }), 50); };
@@ -19,7 +19,7 @@ export default function AssistantChat() {
       const r = await fetch("/api/assistant", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: t, today: localToday() }) });
       const j = await r.json();
       push(r.ok ? { from: "bot", text: j.reply, proposal: j.proposal, state: j.proposal ? "pending" : undefined } : { from: "bot", text: j.error || "Sorry, that did not work." });
-    } catch { push({ from: "bot", text: "I couldn't reach the server. Check your connection. (Sabaq needs internet.)" }); }
+    } catch { push({ from: "bot", text: "I couldn't reach the server. Check your connection. (Ustaad needs internet.)" }); }
     setBusy(false);
   }
   async function confirm(i: number) {
@@ -45,13 +45,13 @@ export default function AssistantChat() {
                 </div>)}
             </div>
           </div>))}
-        {busy && <div className="text-sm text-mute">Sabaq is thinking…</div>}
+        {busy && <div className="text-sm text-mute">Ustaad is thinking…</div>}
         <div ref={end} />
       </div>
       <div className="border-t border-line p-3">
         {msgs.length < 2 && <div className="mb-2 flex flex-wrap gap-2">{IDEAS.map((x) => <button key={x} onClick={() => send(x)} className="rounded-full border border-line px-3 py-1 text-xs">{x}</button>)}</div>}
         <form onSubmit={(e) => { e.preventDefault(); void send(); }} className="flex gap-2" data-online-only="">
-          <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Ask Sabaq…" maxLength={800} className="flex-1 rounded-lg border border-line bg-card px-3 py-2 text-sm" />
+          <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Ask Ustaad…" maxLength={800} className="flex-1 rounded-lg border border-line bg-card px-3 py-2 text-sm" />
           <button disabled={busy} className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white disabled:opacity-60 dark:text-black">Send</button>
         </form>
       </div>
