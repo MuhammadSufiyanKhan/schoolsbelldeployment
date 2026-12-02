@@ -19,7 +19,7 @@ export default async function Students({ searchParams }: { searchParams: SP }) {
   const list = (rows ?? []) as unknown as { id: string; admission_no: string; full_name: string; guardian_name: string; guardian_phone: string; status: string; classes: { name: string; section: string } | null }[];
   return (
     <>
-      <PageHeader title="Students" sub={`${list.length} shown`}>{(await can("students", "add")) && <LinkBtn href="/students/new">+ Add student</LinkBtn>}</PageHeader>
+      <PageHeader title="Students" sub={`${list.length} shown`}>{(await can("students", "edit")) && <LinkBtn href="/students/promote" ghost>⬆ Move students up</LinkBtn>}{(await can("students", "add")) && <LinkBtn href="/students/new">+ Add student</LinkBtn>}</PageHeader>
       <Flash msg={first(sp.msg)} />
       <Card>
         <form className="mb-3 flex flex-wrap gap-2"><input name="q" defaultValue={q} placeholder="Search name, admission no, guardian…" className="max-w-xs" />
