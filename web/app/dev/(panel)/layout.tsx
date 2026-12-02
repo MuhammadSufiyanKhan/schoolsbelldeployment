@@ -14,7 +14,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       <aside className="w-full shrink-0 border-b border-line bg-card p-3 md:w-60 md:border-b-0 md:border-r">
         <div className="mb-3 flex items-center gap-2 font-bold text-brand"><img src="/icon-dev.svg" alt="" width={28} height={28} className="h-7 w-7 rounded-lg" />Developer</div>
         <nav className="flex flex-wrap gap-1 text-sm md:block md:space-y-1">
-          {[["/dev", "Overview"], ["/dev/schools", pending ? `Schools (${pending} waiting)` : "Schools"], ["/dev/developers", "Developers & 2-step"], ["/dev/users", "Logins (auth users)"], ["/dev/sql", "SQL console"], ["/dev/audit", "Audit logs"]].map(([h, l]) => <Link key={h} href={h} className="block rounded px-2 py-1 hover:bg-line">{l}</Link>)}
+          {[["/dev", "Overview"], ["/dev/schools", pending ? `Schools (${pending} waiting)` : "Schools"], ["/dev/developers", "Developers"], ["/dev/users", "Logins (auth users)"], ["/dev/sql", "SQL console"], ["/dev/audit", "Audit logs"]].map(([h, l]) => <Link key={h} href={h} className="block rounded px-2 py-1 hover:bg-line">{l}</Link>)}
           <div className="mt-3 hidden px-2 text-xs font-semibold uppercase text-mute md:block">Tables</div>
           <div className="max-h-[55vh] overflow-y-auto md:block">{Object.keys(meta).map((t) => <Link key={t} href={`/dev/tables/${t}`} className="block rounded px-2 py-0.5 font-mono text-xs hover:bg-line">{t}</Link>)}</div>
         </nav>
